@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><title>Tarazino Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap">
+<style>
+:root{--navy:#06214d;--navy2:#0d3578;--gold:#e8b455;--gold2:#c98f2c;--bg:#f2f5fc;--line:#dde3f3;--red:#b3121b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:14px/1.7 Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+.top{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px #06214d44}
+.top h1{margin:0;font:800 18px Inter,Vazirmatn,sans-serif;letter-spacing:.3px;flex:1}.top h1 small{display:block;font:600 11px Vazirmatn;opacity:.7;letter-spacing:0}
+.top .who{font-size:12px;opacity:.85;direction:ltr}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 60px;display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 22px #08214f12}
+.card h2{margin:0 0 12px;font-size:16px;font-weight:800}
+label{display:block;font-weight:700;font-size:12.5px;margin:12px 0 5px}
+input[type=text],input[type=email],input[type=password],input[type=date],textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fafbff;outline:0;transition:.2s}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px #e8b45533;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.btn{border:0;border-radius:14px;padding:11px 20px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--navy2),var(--navy));color:var(--gold);box-shadow:0 6px 16px #06214d44;transition:.15s}
+.btn:active{transform:scale(.96)}.btn[disabled]{opacity:.55}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line);box-shadow:none}.btn.red{background:#fff1f1;color:var(--red);border:1px solid #f2b9bd;box-shadow:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg input{display:none}
+.seg label{margin:0;padding:8px 16px;border:1.5px solid var(--line);border-radius:99px;cursor:pointer;background:#fff;font-weight:700}
+.seg input:checked+label{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.msg{min-height:20px;margin-top:10px;font-size:13px;font-weight:700}.msg.err{color:var(--red)}.msg.ok{color:#14803c}
+.pv{border-radius:16px;padding:12px 14px;border:1px solid var(--line);background:#fbfcff;border-inline-start:5px solid var(--gold)}
+.pv.alert{border-inline-start-color:#d6303a}.pv.news{border-inline-start-color:#2e6bff}
+.tg{display:inline-block;font-size:11px;font-weight:800;padding:1px 10px;border-radius:99px;background:#06214d12;margin-inline-end:8px}
+.pv p{margin:6px 0 0;white-space:pre-wrap}.pv small{opacity:.6}
+.list{display:grid;gap:10px}.it{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.it .bd{flex:1;min-width:200px}
+.it.off{opacity:.55}.acts{display:flex;gap:8px}.acts .btn{padding:7px 14px;font-size:12.5px}
+.empty{text-align:center;opacity:.6;padding:18px}
+.login{max-width:420px;margin:8vh auto;}.hide{display:none!important}
+.uid{direction:ltr;user-select:all;background:#06214d0d;padding:8px 12px;border-radius:12px;font:13px monospace;word-break:break-all}
+</style></head><body>
+<div class="top"><h1>Tarazino Admin<small>مدیریت پیام‌های برنامه</small></h1><span class="who" id="who"></span><button class="btn ghost hide" id="out">خروج</button></div>
+
+<div class="wrap login" id="vLogin"><div class="card">
+ <h2>ورود مدیر</h2>
+ <label>ایمیل</label><input type="email" id="em" dir="ltr" autocomplete="username">
+ <label>رمز عبور</label><input type="password" id="pw" dir="ltr" autocomplete="current-password">
+ <div class="msg" id="lmsg"></div>
+ <button class="btn" id="go" style="width:100%;margin-top:6px">ورود</button>
+</div></div>
+
+<div class="wrap hide" id="vApp">
+ <div class="card hide" id="deny"><h2>⛔ دسترسی نوشتن ندارید</h2>
+  <p>این حساب هنوز به‌عنوان مدیر ثبت نشده است. شناسه (UID) زیر را در فایل <b>firestore.rules</b> به‌جای <b>PUT_ADMIN_UID_HERE</b> بگذارید و قوانین را منتشر کنید:</p>
+  <div class="uid" id="uid"></div></div>
+
+ <div class="card" id="composer"><h2>ارسال پیام جدید</h2>
+  <div class="seg" id="types">
+   <input type="radio" name="t" id="t1" value="dev" checked><label for="t1">📣 پیام سازنده</label>
+   <input type="radio" name="t" id="t2" value="news"><label for="t2">🆕 خبر جدید</label>
+   <input type="radio" name="t" id="t3" value="alert"><label for="t3">⚠️ هشدار</label>
+  </div>
+  <label>عنوان</label><input type="text" id="ti" maxlength="80" placeholder="مثلاً: نسخه جدید منتشر شد">
+  <label>متن پیام</label><textarea id="bo" maxlength="600" placeholder="متن پیام برای کاربران…"></textarea>
+  <div class="row2"><div><label>تاریخ انقضا (اختیاری)</label><input type="date" id="ex"></div><div></div></div>
+  <label>پیش‌نمایش</label>
+  <div class="pv dev" id="pv"><b><span class="tg" id="pvt">پیام سازنده</span><span id="pvh">عنوان پیام</span></b><p id="pvb">متن پیام اینجا نمایش داده می‌شود.</p></div>
+  <div class="msg" id="smsg"></div>
+  <button class="btn" id="send" style="margin-top:6px">ارسال برای همه کاربران</button>
+ </div>
+
+ <div class="card"><h2>پیام‌های ارسال‌شده</h2><div class="list" id="list"><div class="empty">در حال بارگذاری…</div></div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>window.TARAZINO_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAuhLh6KkaBQkIJ3xd0sDD8sDySa_u66Ko",
+  authDomain: "tarazino-9606a.firebaseapp.com",
+  projectId: "tarazino-9606a",
+  appId: "1:579381858034:android:dad179f36eadf7c04d4a6b",
+  driveClientId: "579381858034-pia64gisrjde5vtpqfv96eeqbmfs3ort.apps.googleusercontent.com"
+};
+</script>
+<script>
+const $=id=>document.getElementById(id),NAMES={dev:'پیام سازنده',news:'خبر جدید',alert:'هشدار'};
+const cfg=window.TARAZINO_FIREBASE_CONFIG;firebase.initializeApp(cfg);
+const auth=firebase.auth(),db=firebase.firestore(),col=db.collection('announcements');
+let unsub=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})};
+const errText=e=>({'auth/invalid-credential':'ایمیل یا رمز اشتباه است.','auth/wrong-password':'رمز اشتباه است.','auth/user-not-found':'حسابی با این ایمیل نیست.','auth/too-many-requests':'تلاش زیاد؛ کمی بعد دوباره امتحان کنید.','auth/network-request-failed':'اینترنت را بررسی کنید.'}[e.code]||e.message);
+$('go').onclick=async()=>{$('lmsg').textContent='';$('lmsg').className='msg';
+ try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(e){$('lmsg').textContent=errText(e);$('lmsg').className='msg err'}};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+ if(unsub){unsub();unsub=null}
+ $('vLogin').classList.toggle('hide',!!u);$('vApp').classList.toggle('hide',!u);$('out').classList.toggle('hide',!u);$('who').textContent=u?u.email:'';
+ if(!u)return;$('uid').textContent=u.uid;
+ unsub=col.orderBy('date','desc').onSnapshot(s=>render(s.docs),e=>{$('list').innerHTML='<div class="empty">خطا در خواندن پیام‌ها: '+esc(e.message)+'</div>'});
+});
+function render(docs){
+ if(!docs.length){$('list').innerHTML='<div class="empty">هنوز پیامی ارسال نشده است.</div>';return}
+ $('list').innerHTML=docs.map(d=>{const x=d.data(),off=x.active===false,exp=x.expires&&new Date(x.expires)<new Date();
+  return `<div class="it ${off||exp?'off':''}"><div class="bd"><div class="pv ${esc(x.type||'news')}"><b><span class="tg">${NAMES[x.type]||'خبر'}</span>${esc(x.title||'')}</b><p>${esc(x.body||'')}</p><small>${fmt(x.date)}${x.expires?' · انقضا: '+fmt(x.expires):''}${off?' · پنهان':''}${exp?' · منقضی':''}</small></div></div>
+  <div class="acts"><button class="btn ghost" data-t="${d.id}" data-a="${off?1:0}">${off?'نمایش':'پنهان'}</button><button class="btn red" data-d="${d.id}">حذف</button></div></div>`}).join('')}
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ try{if(b.dataset.d){if(confirm('این پیام برای همیشه حذف شود؟'))await col.doc(b.dataset.d).delete()}
+ else if(b.dataset.t)await col.doc(b.dataset.t).update({active:b.dataset.a==='1'})}catch(err){permDenied(err)}};
+const permDenied=e=>{if(e.code==='permission-denied'){$('deny').classList.remove('hide');scrollTo(0,0)}else alert(e.message)};
+const sel=()=>document.querySelector('input[name=t]:checked').value;
+const pv=()=>{$('pv').className='pv '+sel();$('pvt').textContent=NAMES[sel()];$('pvh').textContent=$('ti').value||'عنوان پیام';$('pvb').textContent=$('bo').value||'متن پیام اینجا نمایش داده می‌شود.'};
+['ti','bo'].forEach(i=>$(i).oninput=pv);document.querySelectorAll('input[name=t]').forEach(r=>r.onchange=pv);
+$('send').onclick=async()=>{const t=$('ti').value.trim(),b=$('bo').value.trim(),m=$('smsg');m.className='msg';
+ if(!t||!b){m.textContent='عنوان و متن پیام را بنویسید.';m.className='msg err';return}
+ const doc={type:sel(),title:t,body:b,date:new Date().toISOString(),active:true};
+ if($('ex').value)doc.expires=new Date($('ex').value+'T23:59:59').toISOString();
+ $('send').disabled=true;
+ try{await col.add(doc);$('ti').value='';$('bo').value='';$('ex').value='';pv();m.textContent='✓ پیام ارسال شد؛ کاربران در اولین باز شدن برنامه آن را می‌بینند.';m.className='msg ok'}
+ catch(e){if(e.code==='permission-denied'){permDenied(e);m.textContent='دسترسی نوشتن ندارید.'}else m.textContent=e.message;m.className='msg err'}
+ $('send').disabled=false};
+</script></body></html>
