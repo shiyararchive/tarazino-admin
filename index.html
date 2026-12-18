@@ -69,6 +69,39 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
 #md .bx{width:100%;max-width:360px;background:var(--card);border-radius:22px;padding:20px;box-shadow:0 30px 70px #0008;animation:fi .2s}#md h3{margin:0 0 6px}
 #tt{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0));transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:max-content;max-width:92vw}
 #tt div{background:var(--navy);color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 10px 26px #0006;font-weight:700;animation:fi .25s}#tt .e{background:#b3121b}
+
+/* ---- Tarazino Admin: visual refresh v2 ---- */
+:root{--gold:#e5b34f;--gold2:#bd8525;--bg:#f4f6fb;--line:#e3e8f2;--sh:0 12px 34px rgba(13,37,83,.075)}
+body{background:radial-gradient(ellipse at 85% -10%,#e7eefb 0,transparent 38%),var(--bg)}
+header.top{background:linear-gradient(115deg,#102f68 0%,#071b40 72%,#06142f 100%);padding-inline:clamp(16px,3vw,30px)}
+header.top h1{font-size:18px;letter-spacing:.1px}
+main{max-width:1120px;padding:22px 18px calc(105px + env(safe-area-inset-bottom,0));gap:18px}
+.card{border-radius:22px;padding:clamp(16px,2.2vw,22px);box-shadow:0 8px 26px rgba(13,37,83,.055);transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:0 12px 32px rgba(13,37,83,.085)}
+.card h2{font-size:16px;margin-bottom:15px}
+.sc{min-height:94px;border-radius:20px;padding:17px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.sc b{font-size:30px;letter-spacing:-.7px}
+.sc span{font-size:12.5px;font-weight:600}
+.btn{border-radius:13px;min-height:42px}
+.btn.ghost{background:var(--card)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=datetime-local],input[type=search],textarea,select{border-radius:13px;background:var(--in)}
+nav.nv{backdrop-filter:blur(16px);background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 -8px 30px #08214f12}
+nav.nv button{min-height:48px}
+nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:inset 0 0 0 1px #e8b45566}
+[data-theme=dark] nav.nv button.on{background:#1b315e;box-shadow:inset 0 0 0 1px #bd923d66}
+.it{padding:14px 0}
+.nt{border-radius:17px;padding:14px 16px}
+.chip{padding:7px 15px}
+.btn:focus-visible,button:focus-visible,.chip:focus-visible{outline:3px solid #e8b45588;outline-offset:2px}
+@media(min-width:900px){
+ nav.nv{top:72px;width:224px;padding:20px 14px;background:var(--card)}
+ nav.nv button{min-height:48px;border-radius:13px}
+ main{margin:0 244px 0 auto;max-width:1120px;padding:24px 24px 50px}
+ header.top{padding-block:13px}
+}
+@media(max-width:420px){main{padding-inline:11px}.card{padding:14px}.sc{padding:12px}.sc b{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
 </style></head><body>
 
 <section id="vLogin"><div class="lg">
@@ -81,12 +114,12 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
 </div></section>
 
 <div id="app" class="hide">
- <header class="top"><h1>Tarazino Admin<small>مدیریت پیام‌ها</small></h1><span class="dot" id="dot" title="اتصال"></span><button class="ib" id="th" aria-label="تم"></button><div class="av" id="avh" data-go="profile"></div></header>
+ <header class="top"><h1>Tarazino Admin<small>مرکز مدیریت و کنترل برنامه</small></h1><span class="dot" id="dot" title="اتصال"></span><button class="ib" id="th" aria-label="تم"></button><div class="av" id="avh" data-go="profile"></div></header>
  <nav class="nv" id="nv"></nav>
  <main>
   <section class="pg on" id="pg-home">
    <div class="st" id="stats"></div>
-   <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">'+'</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
+   <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">＋ پیام جدید</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
    <div class="card"><h2 id="h-u"></h2><p class="sub">آمار ناشناس: هر دستگاه روزی حداکثر یک بار شمرده می‌شود.</p><div class="st" id="ust"></div><div id="uch" style="margin-top:14px"></div><div id="uvs" style="margin-top:10px"></div><button class="btn ghost sm" id="urf" style="margin-top:10px">بازخوانی آمار</button></div>
    <div class="card"><h2 id="h-t"></h2><div id="types"></div></div>
    <div class="card"><h2 id="h-l"></h2><div id="last"></div></div>
