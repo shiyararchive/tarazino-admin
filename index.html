@@ -69,39 +69,6 @@ textarea{min-height:110px;resize:vertical}.row2{display:grid;grid-template-colum
 #md .bx{width:100%;max-width:360px;background:var(--card);border-radius:22px;padding:20px;box-shadow:0 30px 70px #0008;animation:fi .2s}#md h3{margin:0 0 6px}
 #tt{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0));transform:translateX(-50%);z-index:70;display:grid;gap:8px;width:max-content;max-width:92vw}
 #tt div{background:var(--navy);color:#fff;padding:10px 18px;border-radius:14px;box-shadow:0 10px 26px #0006;font-weight:700;animation:fi .25s}#tt .e{background:#b3121b}
-
-/* ---- Tarazino Admin: visual refresh v2 ---- */
-:root{--gold:#e5b34f;--gold2:#bd8525;--bg:#f4f6fb;--line:#e3e8f2;--sh:0 12px 34px rgba(13,37,83,.075)}
-body{background:radial-gradient(ellipse at 85% -10%,#e7eefb 0,transparent 38%),var(--bg)}
-header.top{background:linear-gradient(115deg,#102f68 0%,#071b40 72%,#06142f 100%);padding-inline:clamp(16px,3vw,30px)}
-header.top h1{font-size:18px;letter-spacing:.1px}
-main{max-width:1120px;padding:22px 18px calc(105px + env(safe-area-inset-bottom,0));gap:18px}
-.card{border-radius:22px;padding:clamp(16px,2.2vw,22px);box-shadow:0 8px 26px rgba(13,37,83,.055);transition:box-shadow .2s,border-color .2s}
-.card:hover{box-shadow:0 12px 32px rgba(13,37,83,.085)}
-.card h2{font-size:16px;margin-bottom:15px}
-.sc{min-height:94px;border-radius:20px;padding:17px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px}
-.sc b{font-size:30px;letter-spacing:-.7px}
-.sc span{font-size:12.5px;font-weight:600}
-.btn{border-radius:13px;min-height:42px}
-.btn.ghost{background:var(--card)}
-input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=datetime-local],input[type=search],textarea,select{border-radius:13px;background:var(--in)}
-nav.nv{backdrop-filter:blur(16px);background:color-mix(in srgb,var(--card) 92%,transparent);box-shadow:0 -8px 30px #08214f12}
-nav.nv button{min-height:48px}
-nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:inset 0 0 0 1px #e8b45566}
-[data-theme=dark] nav.nv button.on{background:#1b315e;box-shadow:inset 0 0 0 1px #bd923d66}
-.it{padding:14px 0}
-.nt{border-radius:17px;padding:14px 16px}
-.chip{padding:7px 15px}
-.btn:focus-visible,button:focus-visible,.chip:focus-visible{outline:3px solid #e8b45588;outline-offset:2px}
-@media(min-width:900px){
- nav.nv{top:72px;width:224px;padding:20px 14px;background:var(--card)}
- nav.nv button{min-height:48px;border-radius:13px}
- main{margin:0 244px 0 auto;max-width:1120px;padding:24px 24px 50px}
- header.top{padding-block:13px}
-}
-@media(max-width:420px){main{padding-inline:11px}.card{padding:14px}.sc{padding:12px}.sc b{font-size:25px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-
 </style></head><body>
 
 <section id="vLogin"><div class="lg">
@@ -114,12 +81,12 @@ nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:i
 </div></section>
 
 <div id="app" class="hide">
- <header class="top"><h1>Tarazino Admin<small>مرکز مدیریت و کنترل برنامه</small></h1><span class="dot" id="dot" title="اتصال"></span><button class="ib" id="th" aria-label="تم"></button><div class="av" id="avh" data-go="profile"></div></header>
+ <header class="top"><h1>Tarazino Admin<small>مدیریت پیام‌ها</small></h1><span class="dot" id="dot" title="اتصال"></span><button class="ib" id="th" aria-label="تم"></button><div class="av" id="avh" data-go="profile"></div></header>
  <nav class="nv" id="nv"></nav>
  <main>
   <section class="pg on" id="pg-home">
    <div class="st" id="stats"></div>
-   <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">＋ پیام جدید</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
+   <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">'+'</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
    <div class="card"><h2 id="h-u"></h2><p class="sub">آمار ناشناس: هر دستگاه روزی حداکثر یک بار شمرده می‌شود.</p><div class="st" id="ust"></div><div id="uch" style="margin-top:14px"></div><div id="uvs" style="margin-top:10px"></div><button class="btn ghost sm" id="urf" style="margin-top:10px">بازخوانی آمار</button></div>
    <div class="card"><h2 id="h-t"></h2><div id="types"></div></div>
    <div class="card"><h2 id="h-l"></h2><div id="last"></div></div>
@@ -166,7 +133,7 @@ nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:i
     <label class="l">تکرار رمز جدید</label><input type="password" id="np2" dir="ltr" autocomplete="new-password">
     <div class="msg" id="pmsg"></div>
     <div class="acts"><button class="btn" id="chp">تغییر رمز</button><button class="btn ghost" id="rst">ارسال ایمیل بازیابی</button></div></div>
-   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
+   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
   </section>
    <section class="pg" id="pg-release">
    <div class="card"><h2 id="h-r"></h2><p class="sub">با ذخیره، همهٔ کاربران در اولین باز کردن برنامه (حداکثر ۵ دقیقه) تغییر را می‌بینند. نیازی به ساخت نسخه جدید نیست.</p>
@@ -184,8 +151,18 @@ nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:i
 
   <section class="pg" id="pg-inbox">
    <div class="card"><h2 id="h-b"></h2>
-    <div class="chips" id="fchips"></div><div id="flist"><div class="empty">در حال بارگذاری…</div></div></div>
+    <input type="search" id="fq" placeholder="جستجو در نظرات، راه تماس و نسخه…"><div class="chips" id="fchips"></div><div id="flist"><div class="empty">در حال بارگذاری…</div></div><div class="acts" style="margin-top:12px"><button class="btn ghost sm" id="fcsv">خروجی CSV نظرات</button></div></div>
   </section>
+  <section class="pg" id="pg-chat">
+   <div class="card" id="thl2"><h2>گفتگو با کاربران</h2><p class="sub">هر کاربری که از داخل برنامه پیام بدهد اینجا دیده می‌شود. پاسخ شما به‌صورت اعلان به همان کاربر می‌رسد.</p>
+    <input type="search" id="thq" placeholder="جستجوی نام یا ایمیل…"><div id="thl"><div class="empty">در حال بارگذاری…</div></div></div>
+   <div class="card hide" id="thv"><div class="acts"><button class="btn ghost sm" id="thb">بازگشت</button></div>
+    <div id="thmsgs" style="margin:12px 0;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+    <textarea id="thm" maxlength="1000" placeholder="پاسخ به کاربر…"></textarea>
+    <label class="sw"><input type="checkbox" id="thn" checked><i></i>🔔 ارسال اعلان به گوشی کاربر</label>
+    <button class="btn w" id="ths">ارسال</button></div>
+  </section>
+
  </main>
 </div>
 <div id="md" class="hide"></div><div id="tt"></div>
@@ -193,14 +170,7 @@ nav.nv button.on{background:linear-gradient(135deg,#fff3d4,#ffe5a7);box-shadow:i
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script>window.TARAZINO_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAuhLh6KkaBQkIJ3xd0sDD8sDySa_u66Ko",
-  authDomain: "tarazino-9606a.firebaseapp.com",
-  projectId: "tarazino-9606a",
-  appId: "1:579381858034:android:dad179f36eadf7c04d4a6b",
-  driveClientId: "579381858034-pia64gisrjde5vtpqfv96eeqbmfs3ort.apps.googleusercontent.com"
-};
-</script>
+<script src="cloud-config.js"></script>
 <script>
 const $=id=>document.getElementById(id),NAMES={dev:'پیام سازنده',news:'خبر جدید',alert:'هشدار'},STN={live:'فعال',scheduled:'زمان‌بندی‌شده',hidden:'پنهان',expired:'منقضی'};
 const P={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',list:'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',edit:'M4 20h4L19 9l-4-4L4 16z',copy:'M9 9h11v11H9zM5 15H4V4h11v1',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',off:'M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.7M6.6 6.7A17 17 0 0 0 2 12s4 6 10 6a9.6 9.6 0 0 0 4-.9',moon:'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',down:'M12 3v12M7 10l5 5 5-5M5 21h14',up:'M12 21V9M7 14l5-5 5 5M5 3h14',pin:'M12 17v5M9 3h6l-1 7 4 4H6l4-4z',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',pulse:'M3 12h4l3-8 4 16 3-8h4',info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 16v-4M12 8h.01',rocket:'M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.1 2.1 0 0 0-2.9-.1zM12 15l-3-3a22 22 0 0 1 2-4 12.9 12.9 0 0 1 11-6c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2zM9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z',users:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',plus:'M12 5v14M5 12h14',check:'M5 12.5l4.5 4.5L19 7.5',key:'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4'};
@@ -222,7 +192,7 @@ $('go').onclick=async()=>{const m=$('lmsg');m.textContent='';m.className='msg';t
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('forgot').onclick=async()=>{const m=$('lmsg'),v=$('em').value.trim();if(!v){m.textContent='ایمیل را بنویسید.';m.className='msg err';return}try{await auth.sendPasswordResetEmail(v);m.textContent='✓ ایمیل بازیابی ارسال شد.';m.className='msg ok'}catch(e){m.textContent=errText(e);m.className='msg err'}};
 /* ---- ناوبری ---- */
-const TABS=[['home','داشبورد','chart'],['list','پیام‌ها','list'],['release','نسخه','rocket'],['inbox','نظرات','inbox'],['profile','پروفایل','user']];
+const TABS=[['home','داشبورد','chart'],['list','پیام‌ها','list'],['release','نسخه','rocket'],['inbox','نظرات','inbox'],['chat','گفتگو','send'],['profile','پروفایل','user']];
 $('nv').innerHTML=TABS.map(t=>`<button data-go="${t[0]}" style="position:relative">${ic(t[2])}<span>${t[1]}</span>${t[0]=='inbox'?'<em id="ibd" class="hide" style="position:absolute;top:2px;right:22%;background:#d6303a;color:#fff;font:800 10px/16px Vazirmatn;min-width:16px;border-radius:99px;padding:0 4px;font-style:normal"></em>':''}</button>`).join('');
 const go=p=>{document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id=='pg-'+p));const hl=p=='compose'?'list':p;document.querySelectorAll('[data-go]').forEach(b=>{if(b.closest('nav'))b.classList.toggle('on',b.dataset.go==hl)});scrollTo(0,0);if(p=='home')loadStats()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -344,16 +314,42 @@ $('msave').onclick=async()=>{const m=$('mmsg'),on=$('mt').checked;m.className='m
  if(on&&!await ask('حالت تعمیرات','برنامه برای همهٔ کاربران قفل می‌شود. ادامه می‌دهید؟','روشن کن',1))return;
  try{await cfgDoc.set({maintenance:on,maintenanceMsg:$('mm').value.trim(),updatedAt:new Date().toISOString()},{merge:true});m.textContent=on?'✓ حالت تعمیرات روشن شد.':'✓ حالت تعمیرات خاموش شد.';m.className='msg ok'}catch(e){m.textContent=e.code==='permission-denied'?'دسترسی نوشتن ندارید.':e.message;m.className='msg err'}};
 /* ---- صندوق نظرات ---- */
-let FB=[],ffilt='new',funsub=null;
+let FB=[],ffilt='new',funsub=null,fq='';
 auth.onAuthStateChanged(u=>{if(funsub){funsub();funsub=null}if(!u)return;funsub=db.collection('feedback').orderBy('at','desc').limit(200).onSnapshot(s=>{FB=s.docs.map(d=>({id:d.id,...d.data()}));drawFb()},e=>{$('flist').innerHTML='<div class="empty">خواندن نظرات ممکن نشد: '+esc(e.code==='permission-denied'?'قوانین جدید را Publish کنید.':e.message)+'</div>'})});
 function drawFb(){const nw=FB.filter(x=>!x.done).length,b=$('ibd');b.textContent=fa(nw);b.classList.toggle('hide',!nw);
  $('fchips').innerHTML=[['new','جدید ('+fa(nw)+')'],['done','بررسی‌شده'],['all','همه']].map(k=>`<button class="chip ${ffilt==k[0]?'on':''}" data-ff="${k[0]}">${k[1]}</button>`).join('');
- const L=FB.filter(x=>ffilt=='all'||(ffilt=='new'?!x.done:x.done));
+ const L=FB.filter(x=>(ffilt=='all'||(ffilt=='new'?!x.done:x.done))&&(!fq||((x.msg||'')+' '+(x.contact||'')+' '+(x.v||'')).toLowerCase().includes(fq)));
  $('flist').innerHTML=L.length?L.map(x=>`<div class="it ${x.done?'dim':''}"><div class="nt dev"><b>${x.done?'✓ ':'🆕 '}${esc(x.contact||'بدون راه تماس')}</b><p>${esc(x.msg||'')}</p><small>${fmt(x.at)} · نسخه ${esc(x.v||'?')}</small></div><div class="acts"><button class="btn ghost sm" data-fd="${x.id}">${ic('check')}${x.done?'بازگرداندن':'بررسی شد'}</button>${x.contact?`<button class="btn ghost sm" data-fc="${esc(x.contact)}">${ic('copy')}کپی تماس</button>`:''}<button class="btn red sm" data-fx="${x.id}">${ic('trash')}حذف</button></div></div>`).join(''):'<div class="empty">نظری وجود ندارد.</div>'}
 $('fchips').onclick=e=>{const b=e.target.closest('[data-ff]');if(b){ffilt=b.dataset.ff;drawFb()}};
 $('flist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{
  if(b.dataset.fd){const x=FB.find(y=>y.id==b.dataset.fd);await db.collection('feedback').doc(x.id).update({done:!x.done})}
  else if(b.dataset.fc){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.fc);toast('کپی شد')}
  else if(b.dataset.fx&&await ask('حذف نظر','این نظر حذف شود؟','حذف',1))await db.collection('feedback').doc(b.dataset.fx).delete()}catch(err){fail(err)}};
+
+/* ---- خروجی CSV نظرات و پشتیبان کامل ---- */
+function _dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+$('fq').oninput=e=>{fq=e.target.value.trim().toLowerCase();drawFb()};
+$('fcsv').onclick=()=>{if(!FB.length){toast('نظری برای خروجی نیست');return}
+ const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"',rows=[['تاریخ','نسخه','راه تماس','وضعیت','متن']].concat(FB.map(x=>[x.at&&x.at.toDate?x.at.toDate().toISOString():(x.at||''),x.v||'',x.contact||'',x.done?'بررسی‌شده':'جدید',x.msg||'']));
+ _dl('tarazino-feedback-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
+$('bk').onclick=async()=>{try{const out={app:'tarazino-admin',at:new Date().toISOString()};
+ for(const c of ['announcements','config','feedback']){const s=await db.collection(c).get();out[c]=s.docs.map(d=>({id:d.id,...d.data()}))}
+ _dl('tarazino-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(out,(k,v)=>v&&typeof v.toDate==='function'?v.toDate().toISOString():v,2),'application/json');toast('پشتیبان ساخته شد')}catch(e){fail(e)}};
+
+/* ---- گفتگو با کاربران ---- */
+let TH=[],thSel=null,thUn=null,thq='';
+auth.onAuthStateChanged(u=>{if(!u)return;db.collection('threads').orderBy('lastAt','desc').limit(200).onSnapshot(s=>{TH=s.docs.map(d=>({id:d.id,...d.data()}));drawTh()},e=>{$('thl').innerHTML='<div class="empty">'+esc(e.code==='permission-denied'?'قوانین جدید را Publish کنید.':e.message)+'</div>'})});
+function drawTh(){const L=TH.filter(x=>!thq||((x.name||'')+' '+(x.email||'')).toLowerCase().includes(thq));
+ $('thl').innerHTML=L.length?L.map(x=>`<div class="it ${x.unread?'':'dim'}" data-th="${x.id}" style="cursor:pointer"><div class="nt dev"><b>${x.unread?'🔵 ':''}${esc(x.name||x.email||'کاربر')}</b><p>${esc(x.last||'')}</p><small dir="ltr">${esc(x.email||'')} · ${fmt(x.lastAt)}</small></div></div>`).join(''):'<div class="empty">گفتگویی وجود ندارد.</div>'}
+function drawMs(M){$('thmsgs').innerHTML=M.map(x=>{const a=x.from=='admin';return `<div style="display:flex;justify-content:${a?'flex-start':'flex-end'}"><div style="max-width:82%;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:${a?'var(--blue)':'var(--in)'};color:${a?'#fff':'var(--tx)'}">${esc(x.text)}<br><small style="opacity:.7">${a?'مدیریت · ':''}${fmt(x.at)}</small></div></div>`}).join('');const e=$('thmsgs');e.scrollTop=e.scrollHeight}
+function openTh(id){thSel=id;if(thUn)thUn();$('thv').classList.remove('hide');$('thl2').classList.add('hide');
+ thUn=db.collection('threads').doc(id).collection('messages').orderBy('at').limit(300).onSnapshot(s=>drawMs(s.docs.map(d=>d.data())),fail);
+ db.collection('threads').doc(id).update({unread:false}).catch(()=>{})}
+$('thq').oninput=e=>{thq=e.target.value.trim().toLowerCase();drawTh()};
+$('thl').onclick=e=>{const b=e.target.closest('[data-th]');if(b)openTh(b.dataset.th)};
+$('thb').onclick=()=>{if(thUn){thUn();thUn=null}thSel=null;$('thv').classList.add('hide');$('thl2').classList.remove('hide')};
+$('ths').onclick=async()=>{const x=$('thm').value.trim();if(!x||!thSel)return;const now=new Date().toISOString(),d=db.collection('threads').doc(thSel);try{
+ await d.collection('messages').add({from:'admin',text:x.slice(0,1000),at:now,notify:$('thn').checked});
+ await d.set({last:'مدیریت: '+x.slice(0,80),lastAt:now,unread:false},{merge:true});$('thm').value=''}catch(e){fail(e)}};
 reset();
 </script></body></html>
