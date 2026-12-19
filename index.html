@@ -78,15 +78,32 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 #thmsgs>div>div{box-shadow:0 2px 8px #08214f12}
 .qr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.qr button{border:1px solid var(--line);background:var(--in);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer;color:var(--tx)}.qr button:hover{border-color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- داشبورد: نمای کلی ---- */
+.hero{background:linear-gradient(135deg,var(--navy2),var(--navy));color:#fff;border-radius:22px;padding:18px 16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;left:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#e8b45540,transparent 70%)}
+.hero h2{margin:0;font-size:17px;font-weight:800;color:#fff}.hero p{margin:2px 0 14px;opacity:.75;font-size:12px}
+.hk{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;position:relative}
+@media(min-width:700px){.hk{grid-template-columns:repeat(4,1fr)}}
+.hk>button{border:1px solid #ffffff22;background:#ffffff14;color:#fff;border-radius:16px;padding:12px;text-align:right;cursor:pointer;display:grid;gap:2px;transition:background .15s}
+.hk>button:hover{background:#ffffff26}.hk b{font:800 22px Inter,Vazirmatn;line-height:1.3}.hk span{font-size:11.5px;opacity:.8}.hk small{font-size:11px;color:var(--gold)}
+/* ---- صفحهٔ ورود ---- */
+#vLogin{background:radial-gradient(70% 50% at 85% 0,#e8b45528,transparent 60%),radial-gradient(120% 80% at 50% 0,#14357f,#06214d 55%,#030b22)}
+.lg{animation:fi .45s;border:1px solid #ffffff14}.lg .lgo{width:54px;height:54px}
+.lg .lsub{margin:8px 0 14px;color:var(--mut);font-size:12.5px;line-height:1.9}
+.lg input{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--in);transition:border-color .15s}
+.pwr{position:relative}.pwr input{padding-left:46px}.pwr button{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
+.lfoot{margin-top:14px;text-align:center;color:var(--mut);font-size:11.5px}
 </style></head><body>
 
 <section id="vLogin"><div class="lg">
  <div class="brand"><div class="lgo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h1>Tarazino Admin</h1><small>ورود مدیر</small></div></div>
+ <p class="lsub">برای مدیریت پیام‌ها، انتشار نسخه و پاسخ به گفتگوی کاربران وارد شوید.</p>
  <label class="l">ایمیل</label><input type="email" id="em" dir="ltr" autocomplete="username">
- <label class="l">رمز عبور</label><input type="password" id="pw" dir="ltr" autocomplete="current-password">
+ <label class="l">رمز عبور</label><div class="pwr"><input type="password" id="pw" dir="ltr" autocomplete="current-password"><button type="button" id="pwt" aria-label="نمایش رمز">👁</button></div><small id="caps" class="hide" style="color:var(--red)">Caps Lock روشن است</small>
  <div class="msg" id="lmsg"></div>
  <button class="btn w" id="go">ورود</button>
  <button class="btn ghost w sm" id="forgot" style="margin-top:10px">فراموشی رمز</button>
+ <div class="lfoot">🔒 اتصال امن · فقط برای مدیر مجاز</div>
 </div></section>
 
 <div id="app" class="hide">
@@ -94,6 +111,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
  <nav class="nv" id="nv"></nav>
  <main>
   <section class="pg on" id="pg-home">
+   <div class="hero" id="hero"></div>
    <div class="st" id="stats"></div>
    <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">'+'</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
    <div class="card"><h2 id="h-u"></h2><p class="sub">آمار ناشناس: هر دستگاه روزی حداکثر یک بار شمرده می‌شود.</p><div class="st" id="ust"></div><div id="uch" style="margin-top:14px"></div><div id="uvs" style="margin-top:10px"></div><button class="btn ghost sm" id="urf" style="margin-top:10px">بازخوانی آمار</button></div>
@@ -372,6 +390,27 @@ const QR=['سلام، ممنون از پیام شما. در حال بررسی ه
 $('thqr').innerHTML=QR.map((q,i)=>`<button type="button" data-qr="${i}">${esc(q.slice(0,24))}…</button>`).join('');
 $('thqr').onclick=e=>{const b=e.target.closest('[data-qr]');if(b){$('thm').value=QR[b.dataset.qr];$('thm').focus()}};
 $('thm').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('ths').click()}};
+}
+
+/* ---- داشبورد: خلاصهٔ وضعیت ---- */
+function drawHero(){const h=$('hero');if(!h)return;
+ const td=SDATA?SDATA[13].list.length:null,yd=SDATA?SDATA[12].list.length:null,df=td!=null?td-yd:null,
+  tr=df==null?'در حال خواندن…':df>0?'▲ '+fa(df)+' نسبت به دیروز':df<0?'▼ '+fa(-df)+' نسبت به دیروز':'مثل دیروز',
+  uc=TH.filter(x=>x.unread).length,nf=FB.filter(x=>!x.done).length,mt=CFGV.maintenance===true,hr=new Date().getHours();
+ h.innerHTML=`<h2>${hr<12?'صبح بخیر':hr<18?'روز بخیر':'عصر بخیر'} 👋</h2><p>خلاصهٔ وضعیت ترازینو</p><div class="hk">
+ <button type="button" data-go="home"><b>${td==null?'…':fa(td)}</b><span>کاربر فعال امروز</span><small>${tr}</small></button>
+ <button type="button" data-go="chat"><b>${fa(uc)}</b><span>گفتگوی بی‌پاسخ</span><small>${uc?'نیاز به پاسخ':'همه پاسخ داده شد'}</small></button>
+ <button type="button" data-go="inbox"><b>${fa(nf)}</b><span>نظر جدید</span><small>${nf?'بررسی نشده':'چیزی باقی نیست'}</small></button>
+ <button type="button" data-go="release"><b>${mt?'تعمیرات':'فعال'}</b><span>وضعیت برنامه</span><small dir="ltr" style="text-align:right">${CFGV.latestVersion?'v'+esc(CFGV.latestVersion):'—'}</small></button></div>`}
+drawHero();setInterval(drawHero,3000);
+
+/* ---- ورود: نمایش رمز، هشدار Caps Lock، به‌خاطر سپردن ایمیل ---- */
+{
+const pw=$('pw'),em=$('em'),cp=e=>$('caps').classList.toggle('hide',!(e.getModifierState&&e.getModifierState('CapsLock')));
+$('pwt').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('pwt').textContent=s?'🙈':'👁'};
+pw.addEventListener('keydown',cp);pw.addEventListener('keyup',cp);
+try{const v=localStorage.getItem('tzadm_em');if(v&&!em.value)em.value=v}catch(e){}
+$('go').addEventListener('click',()=>{try{if(em.value.trim())localStorage.setItem('tzadm_em',em.value.trim())}catch(e){}});
 }
 reset();
 </script></body></html>
