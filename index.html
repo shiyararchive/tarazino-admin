@@ -160,7 +160,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     <label class="l">تکرار رمز جدید</label><input type="password" id="np2" dir="ltr" autocomplete="new-password">
     <div class="msg" id="pmsg"></div>
     <div class="acts"><button class="btn" id="chp">تغییر رمز</button><button class="btn ghost" id="rst">ارسال ایمیل بازیابی</button></div></div>
-   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
+   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" data-go="audit">گزارش فعالیت مدیر</button><label class="btn ghost" for="rstf" style="cursor:pointer">بازیابی از پشتیبان</label><input type="file" id="rstf" accept="application/json,.json" hidden><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
   </section>
    <section class="pg" id="pg-release">
    <div class="card"><h2 id="h-r"></h2><p class="sub">با ذخیره، همهٔ کاربران در اولین باز کردن برنامه (حداکثر ۵ دقیقه) تغییر را می‌بینند. نیازی به ساخت نسخه جدید نیست.</p>
@@ -188,6 +188,12 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     <div class="qr" id="thqr"></div><textarea id="thm" maxlength="1000" placeholder="پاسخ به کاربر…"></textarea>
     <label class="sw"><input type="checkbox" id="thn" checked><i></i>🔔 ارسال اعلان به گوشی کاربر</label>
     <button class="btn w" id="ths">ارسال</button></div>
+  </section>
+
+  <section class="pg" id="pg-audit">
+   <div class="card"><div class="acts"><button class="btn ghost sm" data-go="profile">بازگشت</button><button class="btn ghost sm" id="acsv">خروجی CSV</button></div>
+    <h2>گزارش فعالیت مدیر</h2><p class="sub">هر عملیات مدیریتی با زمان، نتیجه و ایمیل مدیر ثبت می‌شود و قابل ویرایش یا حذف نیست.</p>
+    <div class="chips" id="achips"></div><input type="search" id="aq" placeholder="جستجو در گزارش…"><div id="alist"><div class="empty">در حال بارگذاری…</div></div></div>
   </section>
 
  </main>
@@ -409,8 +415,56 @@ drawHero();setInterval(drawHero,3000);
 const pw=$('pw'),em=$('em'),cp=e=>$('caps').classList.toggle('hide',!(e.getModifierState&&e.getModifierState('CapsLock')));
 $('pwt').onclick=()=>{const s=pw.type==='password';pw.type=s?'text':'password';$('pwt').textContent=s?'🙈':'👁'};
 pw.addEventListener('keydown',cp);pw.addEventListener('keyup',cp);
-try{const v=localStorage.getItem('tzadm_em');if(v&&!em.value)em.value=v}catch(e){}
-$('go').addEventListener('click',()=>{try{if(em.value.trim())localStorage.setItem('tzadm_em',em.value.trim())}catch(e){}});
+try{localStorage.removeItem('tzadm_em')}catch(e){}
 }
+
+/* ===== استاندارد عملیات: اعتبارسنجی ← مجوز ← تأیید ← اجرا ← ثبت نتیجه ← Audit ← پیام ← مدیریت خطا ===== */
+const ADMIN_EMAIL='shiyar.official3@gmail.com';
+const isAdminUser=()=>{const u=auth.currentUser;return !!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL};
+const OPNAME={announcements:'پیام‌ها',config:'تنظیمات برنامه',feedback:'نظرات',threads:'گفتگوی پشتیبانی',restore:'بازیابی از پشتیبان',operation:'عملیات'};
+const OPVERB={set:'ثبت/ویرایش',update:'ویرایش',delete:'حذف',add:'افزودن',batch:'عملیات دسته‌ای',op:'عملیات'};
+const dtl=a=>{try{const d=a[0]&&typeof a[0]==='object'?a[0]:{};return String(d.title||d.msg||d.text||d.latestVersion||(d.maintenance!=null?'حالت تعمیرات: '+(d.maintenance?'روشن':'خاموش'):'')||'').slice(0,80)}catch(e){return ''}};
+const audit=async(k,path,detail,ok,err)=>{
+ if(/^adminLogs/.test(path)||/^threads\/[^/]+$/.test(path))return;
+ try{await db.collection('adminLogs').add({at:new Date().toISOString(),admin:String(auth.currentUser&&auth.currentUser.email||'').toLowerCase(),op:(OPVERB[k]||k)+' · '+(OPNAME[path.split('/')[0]]||path.split('/')[0]),path,detail:detail||'',ok:!!ok,err:ok?'':String(err||'').slice(0,160)})}catch(e){console.warn('audit failed',e)}};
+const guard=(k,path,detail,run)=>{
+ if(!/^adminLogs/.test(path)&&!isAdminUser()){const e=new Error('permission');e.code='permission-denied';audit(k,path,detail,false,'بدون مجوز مدیر');return Promise.reject(e)}
+ return run().then(r=>{audit(k,path,detail,true);return r},e=>{audit(k,path,detail,false,e&&e.code||e&&e.message);throw e})};
+{const FS=firebase.firestore,wrap=(P,k,pathOf)=>{if(!P||!P[k])return;const f=P[k];P[k]=function(...a){return guard(k,pathOf(this),dtl(a),()=>f.apply(this,a))}};
+ ['set','update','delete'].forEach(k=>wrap(FS.DocumentReference&&FS.DocumentReference.prototype,k,x=>x.path));
+ wrap(FS.CollectionReference&&FS.CollectionReference.prototype,'add',x=>x.path);
+ wrap(FS.WriteBatch&&FS.WriteBatch.prototype,'commit',()=>'announcements');}
+async function runOp(o){
+ try{
+  const v=o.validate?await o.validate():true;if(v!==true&&v!==undefined){toast(v,1);return false}
+  if(!isAdminUser()){toast('مجوز مدیر ندارید.',1);return false}
+  if(o.confirm&&!await ask(o.confirm[0],o.confirm[1],o.confirm[2]||'تأیید',1))return false;
+  await o.exec();await audit('op',o.path||'operation',o.detail||'',true);toast(o.ok||'✓ انجام شد');return true;
+ }catch(e){await audit('op',o.path||'operation',o.detail||'',false,e&&e.code||e&&e.message);fail(e);return false}}
+
+/* ===== بازیابی از پشتیبان (ادغام؛ هیچ داده‌ای حذف نمی‌شود) ===== */
+const tsFix=v=>v&&typeof v==='object'&&'seconds' in v&&'nanoseconds' in v?new Date(v.seconds*1000).toISOString():v;
+$('rstf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d=null,A=[],C=[];
+ runOp({path:'restore',detail:f.name,ok:'✓ بازیابی انجام شد',
+  validate:async()=>{try{d=JSON.parse(await f.text())}catch(_){return 'فایل پشتیبان معتبر نیست.'}
+   if(!d||d.app!=='tarazino-admin'||!Array.isArray(d.announcements)||!Array.isArray(d.config))return 'ساختار فایل پشتیبان درست نیست.';
+   A=d.announcements.filter(x=>x&&x.id&&x.title&&x.body);C=d.config.filter(x=>x&&x.id);
+   return A.length||C.length?true:'فایل پشتیبان داده‌ای برای بازیابی ندارد.'},
+  get confirm(){return ['بازیابی از پشتیبان',fa(A.length)+' پیام و '+fa(C.length)+' تنظیم با داده‌های فعلی ادغام می‌شود و چیزی حذف نمی‌شود. پیش از آن، پشتیبانی از وضعیت فعلی دانلود می‌شود.','بازیابی']},
+  exec:async()=>{await $('bk').onclick();
+   const fix=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,tsFix(v)]));
+   for(let i=0;i<A.length;i+=400){const b=db.batch();A.slice(i,i+400).forEach(x=>{const{id,...r}=x;b.set(col.doc(id),fix(r),{merge:true})});await b.commit()}
+   for(const c of C){const{id,...r}=c;await db.collection('config').doc(id).set(fix(r),{merge:true})}}})};
+
+/* ===== گزارش فعالیت مدیر ===== */
+let AUD=[],afilt='all',aq='';
+auth.onAuthStateChanged(u=>{if(!u)return;db.collection('adminLogs').orderBy('at','desc').limit(200).onSnapshot(s=>{AUD=s.docs.map(d=>d.data());drawAud()},e=>{$('alist').innerHTML='<div class="empty">'+esc(e.code==='permission-denied'?'قوانین جدید را Publish کنید.':e.message)+'</div>'})});
+function drawAud(){const L=AUD.filter(x=>(afilt==='all'||!x.ok)&&(!aq||((x.op||'')+' '+(x.detail||'')+' '+(x.path||'')+' '+(x.err||'')).toLowerCase().includes(aq)));
+ $('achips').innerHTML=[['all','همه ('+fa(AUD.length)+')'],['fail','ناموفق ('+fa(AUD.filter(x=>!x.ok).length)+')']].map(c=>`<button type="button" class="chip ${afilt===c[0]?'on':''}" data-af="${c[0]}">${c[1]}</button>`).join('');
+ $('alist').innerHTML=L.length?L.map(x=>`<div class="it ${x.ok?'':'dim'}"><div class="nt dev"><b>${x.ok?'✓':'✗'} ${esc(x.op)}</b>${x.detail?'<p>'+esc(x.detail)+'</p>':''}<small dir="ltr">${fmt(x.at)} · ${esc(x.admin||'')} · ${esc(x.path||'')}${x.err?' · '+esc(x.err):''}</small></div></div>`).join(''):'<div class="empty">فعالیتی ثبت نشده است.</div>'}
+$('achips').onclick=e=>{const b=e.target.closest('[data-af]');if(b){afilt=b.dataset.af;drawAud()}};
+$('aq').oninput=e=>{aq=e.target.value.trim().toLowerCase();drawAud()};
+$('acsv').onclick=()=>{if(!AUD.length)return toast('گزارشی برای خروجی نیست');const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ _dl('tarazino-audit-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+[['زمان','مدیر','عملیات','جزئیات','مسیر','نتیجه','خطا']].concat(AUD.map(x=>[x.at,x.admin,x.op,x.detail,x.path,x.ok?'موفق':'ناموفق',x.err||''])).map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
 reset();
 </script></body></html>
