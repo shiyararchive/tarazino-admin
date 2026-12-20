@@ -93,6 +93,15 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .lg input{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--in);transition:border-color .15s}
 .pwr{position:relative}.pwr input{padding-left:46px}.pwr button{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
 .lfoot{margin-top:14px;text-align:center;color:var(--mut);font-size:11.5px}
+/* ---- نقش‌ها، اشتراک‌ها و مدیران ---- */
+body:not([data-role=owner]) #gadm{display:none}
+body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):not([data-go=home]){display:none}
+.kp4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}@media(min-width:700px){.kp4{grid-template-columns:repeat(4,1fr)}}
+.kp4>div{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}.kp4 b{display:block;font:800 22px Inter,Vazirmatn}.kp4 span{font-size:12px;color:var(--mut)}
+.bd{display:inline-block;border-radius:99px;padding:1px 10px;font-size:11.5px;font-weight:700;margin-inline-start:6px}
+.bd.act{background:#1f8f4e22;color:#1f8f4e}.bd.soon{background:#e8b45533;color:#a8741b}.bd.exp{background:#d6303a22;color:#d6303a}.bd.susp{background:#6b779622;color:var(--mut)}
+.sa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sa button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}.sa button.dg{color:#d6303a}
+.fr{display:grid;gap:8px;margin:8px 0}@media(min-width:700px){.fr{grid-template-columns:2fr 1fr 1fr}}
 </style></head><body>
 
 <section id="vLogin"><div class="lg">
@@ -160,7 +169,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
     <label class="l">تکرار رمز جدید</label><input type="password" id="np2" dir="ltr" autocomplete="new-password">
     <div class="msg" id="pmsg"></div>
     <div class="acts"><button class="btn" id="chp">تغییر رمز</button><button class="btn ghost" id="rst">ارسال ایمیل بازیابی</button></div></div>
-   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" data-go="audit">گزارش فعالیت مدیر</button><label class="btn ghost" for="rstf" style="cursor:pointer">بازیابی از پشتیبان</label><input type="file" id="rstf" accept="application/json,.json" hidden><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
+   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" data-go="subs">اشتراک‌ها</button><button class="btn ghost" data-go="admins" id="gadm">مدیران</button><button class="btn ghost" data-go="audit">گزارش فعالیت مدیر</button><label class="btn ghost" for="rstf" style="cursor:pointer">بازیابی از پشتیبان</label><input type="file" id="rstf" accept="application/json,.json" hidden><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
   </section>
    <section class="pg" id="pg-release">
    <div class="card"><h2 id="h-r"></h2><p class="sub">با ذخیره، همهٔ کاربران در اولین باز کردن برنامه (حداکثر ۵ دقیقه) تغییر را می‌بینند. نیازی به ساخت نسخه جدید نیست.</p>
@@ -194,6 +203,22 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
    <div class="card"><div class="acts"><button class="btn ghost sm" data-go="profile">بازگشت</button><button class="btn ghost sm" id="acsv">خروجی CSV</button></div>
     <h2>گزارش فعالیت مدیر</h2><p class="sub">هر عملیات مدیریتی با زمان، نتیجه و ایمیل مدیر ثبت می‌شود و قابل ویرایش یا حذف نیست.</p>
     <div class="chips" id="achips"></div><input type="search" id="aq" placeholder="جستجو در گزارش…"><div id="alist"><div class="empty">در حال بارگذاری…</div></div></div>
+  </section>
+
+  <section class="pg" id="pg-subs">
+   <div class="card"><div class="acts"><button class="btn ghost sm" data-go="profile">بازگشت</button><button class="btn ghost sm" id="scsv">خروجی CSV</button></div>
+    <h2>اشتراک‌ها</h2><p class="sub">اشتراک هر کاربر با ایمیل او ثبت می‌شود. کاربر وضعیت اشتراک خودش را در برنامه می‌بیند و هشدار انقضا می‌گیرد.</p>
+    <div class="kp4" id="skp"></div>
+    <div class="fr"><input type="email" id="sem" dir="ltr" placeholder="ایمیل کاربر" autocomplete="off"><input type="text" id="spl" maxlength="40" placeholder="نام پلن (مثلاً ماهانه)" list="spls"><select id="sdu"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="180">۱۸۰ روز</option><option value="365">۳۶۵ روز</option></select></div>
+    <datalist id="spls"><option>ماهانه</option><option>سه‌ماهه</option><option>سالانه</option><option>هدیه</option></datalist>
+    <input type="text" id="snt" maxlength="120" placeholder="یادداشت (اختیاری)"><button class="btn w" id="sadd" style="margin-top:10px">ثبت اشتراک</button></div>
+   <div class="card"><div class="chips" id="schips"></div><input type="search" id="sq" placeholder="جستجوی ایمیل یا پلن…"><div id="slist"><div class="empty">در حال بارگذاری…</div></div></div>
+  </section>
+  <section class="pg" id="pg-admins">
+   <div class="card"><div class="acts"><button class="btn ghost sm" data-go="profile">بازگشت</button></div>
+    <h2>مدیران پنل</h2><p class="sub">فقط مدیر اصلی می‌تواند مدیر اضافه یا حذف کند. فرد باید ابتدا در برنامه با همان ایمیل ثبت‌نام کرده باشد. «پشتیبان» فقط گفتگو و نظرات را می‌بیند.</p>
+    <div class="fr"><input type="email" id="aem" dir="ltr" placeholder="ایمیل مدیر جدید" autocomplete="off"><select id="arl"><option value="admin">مدیر (دسترسی کامل)</option><option value="support">پشتیبان (گفتگو و نظرات)</option></select><button class="btn" id="aadd">افزودن مدیر</button></div></div>
+   <div class="card"><div id="adl"><div class="empty">در حال بارگذاری…</div></div></div>
   </section>
 
  </main>
@@ -390,7 +415,7 @@ $('ths').onclick=async()=>{const x=$('thm').value.trim();if(!x||!thSel)return;co
 const cb=document.querySelector('#nv [data-go="chat"]');
 if(cb){cb.style.position='relative';cb.insertAdjacentHTML('beforeend','<em id="cbd" class="hide" style="position:absolute;top:2px;right:22%;background:#d6303a;color:#fff;font:800 10px/16px Vazirmatn;min-width:16px;border-radius:99px;padding:0 4px;font-style:normal"></em>')}
 const sub=document.querySelector('header.top h1 small');
-const syncT=()=>{const on=document.querySelector('.pg.on');if(!on||!sub)return;const k=on.id.replace('pg-',''),t=TABS.find(x=>x[0]==k);sub.textContent=t?t[1]:'مدیریت پیام‌ها'};
+const syncT=()=>{const on=document.querySelector('.pg.on');if(!on||!sub)return;const k=on.id.replace('pg-',''),t=TABS.find(x=>x[0]==k);sub.textContent=t?t[1]:((window.PGT||{})[k]||'مدیریت پیام‌ها')};
 document.addEventListener('click',()=>setTimeout(syncT,0));syncT();
 const QR=['سلام، ممنون از پیام شما. در حال بررسی هستیم.','لطفاً برنامه را به آخرین نسخه به‌روزرسانی کنید و دوباره امتحان کنید.','برای بررسی دقیق‌تر، لطفاً توضیح یا تصویر بیشتری بفرستید.','مشکل برطرف شد. ممنون از صبر و همراهی شما.'];
 $('thqr').innerHTML=QR.map((q,i)=>`<button type="button" data-qr="${i}">${esc(q.slice(0,24))}…</button>`).join('');
@@ -402,12 +427,14 @@ $('thm').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefa
 function drawHero(){const h=$('hero');if(!h)return;
  const td=SDATA?SDATA[13].list.length:null,yd=SDATA?SDATA[12].list.length:null,df=td!=null?td-yd:null,
   tr=df==null?'در حال خواندن…':df>0?'▲ '+fa(df)+' نسبت به دیروز':df<0?'▼ '+fa(-df)+' نسبت به دیروز':'مثل دیروز',
-  uc=TH.filter(x=>x.unread).length,nf=FB.filter(x=>!x.done).length,mt=CFGV.maintenance===true,hr=new Date().getHours();
+  uc=TH.filter(x=>x.unread).length,nf=FB.filter(x=>!x.done).length,mt=CFGV.maintenance===true,hr=new Date().getHours(),sc=(window.__SUBC||{act:0,soon:0,exp:0,susp:0});
  h.innerHTML=`<h2>${hr<12?'صبح بخیر':hr<18?'روز بخیر':'عصر بخیر'} 👋</h2><p>خلاصهٔ وضعیت ترازینو</p><div class="hk">
  <button type="button" data-go="home"><b>${td==null?'…':fa(td)}</b><span>کاربر فعال امروز</span><small>${tr}</small></button>
  <button type="button" data-go="chat"><b>${fa(uc)}</b><span>گفتگوی بی‌پاسخ</span><small>${uc?'نیاز به پاسخ':'همه پاسخ داده شد'}</small></button>
  <button type="button" data-go="inbox"><b>${fa(nf)}</b><span>نظر جدید</span><small>${nf?'بررسی نشده':'چیزی باقی نیست'}</small></button>
- <button type="button" data-go="release"><b>${mt?'تعمیرات':'فعال'}</b><span>وضعیت برنامه</span><small dir="ltr" style="text-align:right">${CFGV.latestVersion?'v'+esc(CFGV.latestVersion):'—'}</small></button></div>`}
+ <button type="button" data-go="release"><b>${mt?'تعمیرات':'فعال'}</b><span>وضعیت برنامه</span><small dir="ltr" style="text-align:right">${CFGV.latestVersion?'v'+esc(CFGV.latestVersion):'—'}</small></button>
+ <button type="button" data-go="subs"><b>${fa(sc.act+sc.soon)}</b><span>اشتراک فعال</span><small>${fa(sc.soon)} رو به انقضا</small></button>
+ <button type="button" data-go="subs"><b>${fa(sc.exp)}</b><span>اشتراک منقضی</span><small>${sc.susp?fa(sc.susp)+' معلق':'نیاز به تمدید'}</small></button></div>`}
 drawHero();setInterval(drawHero,3000);
 
 /* ---- ورود: نمایش رمز، هشدار Caps Lock، به‌خاطر سپردن ایمیل ---- */
@@ -420,8 +447,8 @@ try{localStorage.removeItem('tzadm_em')}catch(e){}
 
 /* ===== استاندارد عملیات: اعتبارسنجی ← مجوز ← تأیید ← اجرا ← ثبت نتیجه ← Audit ← پیام ← مدیریت خطا ===== */
 const ADMIN_EMAIL='shiyar.official3@gmail.com';
-const isAdminUser=()=>{const u=auth.currentUser;return !!u&&String(u.email||'').toLowerCase()===ADMIN_EMAIL};
-const OPNAME={announcements:'پیام‌ها',config:'تنظیمات برنامه',feedback:'نظرات',threads:'گفتگوی پشتیبانی',restore:'بازیابی از پشتیبان',operation:'عملیات'};
+let ROLE=null;const isAdminUser=()=>!!ROLE;
+const OPNAME={announcements:'پیام‌ها',config:'تنظیمات برنامه',feedback:'نظرات',threads:'گفتگوی پشتیبانی',restore:'بازیابی از پشتیبان',operation:'عملیات',subscriptions:'اشتراک‌ها',admin_users:'مدیران'};
 const OPVERB={set:'ثبت/ویرایش',update:'ویرایش',delete:'حذف',add:'افزودن',batch:'عملیات دسته‌ای',op:'عملیات'};
 const dtl=a=>{try{const d=a[0]&&typeof a[0]==='object'?a[0]:{};return String(d.title||d.msg||d.text||d.latestVersion||(d.maintenance!=null?'حالت تعمیرات: '+(d.maintenance?'روشن':'خاموش'):'')||'').slice(0,80)}catch(e){return ''}};
 const audit=async(k,path,detail,ok,err)=>{
@@ -466,5 +493,58 @@ $('achips').onclick=e=>{const b=e.target.closest('[data-af]');if(b){afilt=b.data
 $('aq').oninput=e=>{aq=e.target.value.trim().toLowerCase();drawAud()};
 $('acsv').onclick=()=>{if(!AUD.length)return toast('گزارشی برای خروجی نیست');const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
  _dl('tarazino-audit-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+[['زمان','مدیر','عملیات','جزئیات','مسیر','نتیجه','خطا']].concat(AUD.map(x=>[x.at,x.admin,x.op,x.detail,x.path,x.ok?'موفق':'ناموفق',x.err||''])).map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
+
+/* ===== نقش‌ها: ورود فقط برای مدیران ===== */
+window.PGT={audit:'گزارش فعالیت',subs:'اشتراک‌ها',admins:'مدیران'};
+const isOwner=()=>ROLE==='owner';
+auth.onAuthStateChanged(async u=>{ROLE=null;document.body.dataset.role='';if(!u)return;
+ const e=String(u.email||'').toLowerCase();
+ if(e===ADMIN_EMAIL)ROLE='owner';
+ else{try{const d=await db.collection('admin_users').doc(e).get();if(d.exists&&d.data().active===true)ROLE=d.data().role==='support'?'support':'admin'}catch(_){}}
+ if(!ROLE){toast('این حساب دسترسی مدیریتی ندارد.',1);await auth.signOut();return}
+ document.body.dataset.role=ROLE;if(ROLE==='support')go('chat')});
+
+/* ===== اشتراک‌ها ===== */
+let SUBS=[],sfilt='all',sq='';
+const DAY=864e5,SL={act:'فعال',soon:'رو به انقضا',exp:'منقضی',susp:'معلق'};
+const subSt=x=>{if(x.status==='suspended')return 'susp';const l=(Date.parse(x.endAt)-Date.now())/DAY;return l<0?'exp':l<=7?'soon':'act'};
+const myMail=()=>String(auth.currentUser&&auth.currentUser.email||'').toLowerCase();
+const hist=(x,a,end)=>(x&&x.history||[]).concat([{at:new Date().toISOString(),action:a,by:myMail(),endAt:end}]).slice(-30);
+auth.onAuthStateChanged(u=>{if(!u)return;db.collection('subscriptions').orderBy('endAt').limit(500).onSnapshot(s=>{SUBS=s.docs.map(d=>({id:d.id,...d.data()}));drawSubs()},e=>{$('slist').innerHTML='<div class="empty">'+esc(e.code==='permission-denied'?'دسترسی ندارید یا قوانین جدید Publish نشده است.':e.message)+'</div>'})});
+function drawSubs(){
+ const c={act:0,soon:0,exp:0,susp:0};SUBS.forEach(x=>c[subSt(x)]++);window.__SUBC=c;
+ $('skp').innerHTML=[['act','فعال'],['soon','رو به انقضا'],['exp','منقضی'],['susp','معلق']].map(k=>`<div><b>${fa(c[k[0]])}</b><span>${k[1]}</span></div>`).join('');
+ $('schips').innerHTML=[['all','همه ('+fa(SUBS.length)+')'],['act','فعال'],['soon','رو به انقضا'],['exp','منقضی'],['susp','معلق']].map(k=>`<button type="button" class="chip ${sfilt===k[0]?'on':''}" data-sf="${k[0]}">${k[1]}</button>`).join('');
+ const L=SUBS.filter(x=>(sfilt==='all'||subSt(x)===sfilt)&&(!sq||((x.email||'')+' '+(x.plan||'')+' '+(x.note||'')).toLowerCase().includes(sq)));
+ $('slist').innerHTML=L.length?L.map(x=>{const st=subSt(x),dl=Math.ceil((Date.parse(x.endAt)-Date.now())/DAY);return `<div class="it"><div class="nt dev"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><span class="bd ${st}">${SL[st]}</span><p>${esc(x.plan||'')}${x.note?' · '+esc(x.note):''}</p><small>پایان: ${fmt(x.endAt)} · ${dl>=0?fa(dl)+' روز مانده':fa(-dl)+' روز پیش منقضی شد'}</small>
+  <div class="sa" data-id="${esc(x.id)}"><button data-s="r30">+۳۰ روز</button><button data-s="r90">+۹۰ روز</button><button data-s="r365">+۳۶۵ روز</button><button data-s="exp" class="dg">انقضای فوری</button><button data-s="${x.status==='suspended'?'res':'sus'}">${x.status==='suspended'?'ازسرگیری':'تعلیق'}</button><button data-s="del" class="dg">حذف</button></div></div></div>`}).join(''):'<div class="empty">اشتراکی یافت نشد.</div>'}
+$('schips').onclick=e=>{const b=e.target.closest('[data-sf]');if(b){sfilt=b.dataset.sf;drawSubs()}};
+$('sq').oninput=e=>{sq=e.target.value.trim().toLowerCase();drawSubs()};
+const subSave=(id,x)=>db.collection('subscriptions').doc(id).set(x);
+$('slist').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const id=b.closest('[data-id]').dataset.id,x=SUBS.find(s=>s.id===id);if(!x)return;const k=b.dataset.s,now=Date.now(),iso=new Date().toISOString(),{id:_i,...base}=x;
+ const days={r30:30,r90:90,r365:365}[k];
+ if(days)return runOp({path:'subscriptions',detail:x.email+' +'+days,ok:'✓ اشتراک تمدید شد',exec:()=>{const end=new Date(Math.max(now,Date.parse(x.endAt)||0)+days*DAY).toISOString();return subSave(id,{...base,endAt:end,status:'active',updatedAt:iso,updatedBy:myMail(),history:hist(x,'تمدید '+days+' روز',end)})}});
+ if(k==='exp')return runOp({path:'subscriptions',detail:x.email+' انقضا',ok:'✓ اشتراک منقضی شد',confirm:['انقضای فوری','اشتراک '+x.email+' همین حالا منقضی می‌شود.','منقضی کن'],exec:()=>subSave(id,{...base,endAt:iso,updatedAt:iso,updatedBy:myMail(),history:hist(x,'انقضای فوری',iso)})});
+ if(k==='sus'||k==='res')return runOp({path:'subscriptions',detail:x.email+' '+k,ok:k==='sus'?'✓ اشتراک تعلیق شد':'✓ اشتراک ازسرگرفته شد',confirm:k==='sus'?['تعلیق اشتراک','اشتراک '+x.email+' تعلیق می‌شود.','تعلیق']:null,exec:()=>subSave(id,{...base,status:k==='sus'?'suspended':'active',updatedAt:iso,updatedBy:myMail(),history:hist(x,k==='sus'?'تعلیق':'ازسرگیری',x.endAt)})});
+ if(k==='del')return runOp({path:'subscriptions',detail:x.email+' حذف',ok:'✓ اشتراک حذف شد',confirm:['حذف اشتراک','اشتراک '+x.email+' برای همیشه حذف می‌شود.','حذف'],exec:()=>db.collection('subscriptions').doc(id).delete()})};
+$('sadd').onclick=()=>{const em=$('sem').value.trim().toLowerCase(),pl=$('spl').value.trim(),du=+$('sdu').value,nt=$('snt').value.trim();const ex=SUBS.find(s=>s.id===em);
+ runOp({path:'subscriptions',detail:em+' '+pl,ok:'✓ اشتراک ثبت شد',
+  validate:()=>!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)?'ایمیل معتبر نیست.':!pl?'نام پلن را بنویسید.':true,
+  get confirm(){return ex?['جایگزینی اشتراک','برای '+em+' اشتراک ثبت‌شده وجود دارد و با این اشتراک جدید جایگزین می‌شود. (برای افزودن روز از دکمه‌های تمدید استفاده کنید.)','جایگزین کن']:null},
+  exec:async()=>{const now=new Date(),end=new Date(now.getTime()+du*DAY).toISOString(),iso=now.toISOString();await subSave(em,{email:em,plan:pl,startAt:iso,endAt:end,status:'active',note:nt,updatedAt:iso,updatedBy:myMail(),history:hist(ex,'ثبت اشتراک '+pl+' ('+du+' روز)',end)});$('sem').value='';$('snt').value=''}})};
+$('scsv').onclick=()=>{if(!SUBS.length)return toast('اشتراکی برای خروجی نیست');const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
+ _dl('tarazino-subscriptions-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+[['ایمیل','پلن','وضعیت','شروع','پایان','روز مانده','یادداشت']].concat(SUBS.map(x=>[x.email,x.plan,SL[subSt(x)],x.startAt,x.endAt,Math.ceil((Date.parse(x.endAt)-Date.now())/DAY),x.note||''])).map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
+
+/* ===== مدیران ===== */
+let ADM=[];
+auth.onAuthStateChanged(u=>{if(!u)return;db.collection('admin_users').limit(100).onSnapshot(s=>{ADM=s.docs.map(d=>({id:d.id,...d.data()}));drawAdm()},()=>{$('adl').innerHTML='<div class="empty">فقط مدیر اصلی این بخش را می‌بیند.</div>'})});
+function drawAdm(){$('adl').innerHTML=`<div class="it"><div class="nt dev"><b dir="ltr" style="text-align:right">${esc(ADMIN_EMAIL)}</b><span class="bd act">مدیر اصلی</span><p>دسترسی کامل و مدیریت مدیران</p></div></div>`+ADM.map(x=>`<div class="it ${x.active?'':'dim'}"><div class="nt dev"><b dir="ltr" style="text-align:right">${esc(x.email)}</b><span class="bd ${x.active?'act':'susp'}">${x.role==='support'?'پشتیبان':'مدیر'}${x.active?'':' · غیرفعال'}</span><small>افزوده‌شده: ${fmt(x.addedAt)} · توسط ${esc(x.addedBy||'')}</small><div class="sa" data-aid="${esc(x.id)}"><button data-a="${x.active?'off':'on'}">${x.active?'غیرفعال‌سازی':'فعال‌سازی'}</button><button data-a="del" class="dg">حذف</button></div></div></div>`).join('')}
+$('aadd').onclick=()=>{const em=$('aem').value.trim().toLowerCase(),rl=$('arl').value;runOp({path:'admin_users',detail:em+' '+rl,ok:'✓ مدیر اضافه شد',
+ validate:()=>!isOwner()?'فقط مدیر اصلی می‌تواند مدیر اضافه کند.':!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)?'ایمیل معتبر نیست.':em===ADMIN_EMAIL?'این ایمیل مدیر اصلی است.':true,
+ confirm:['افزودن مدیر',em+' با نقش «'+(rl==='support'?'پشتیبان':'مدیر')+'» به پنل دسترسی پیدا می‌کند.','افزودن'],
+ exec:async()=>{await db.collection('admin_users').doc(em).set({email:em,role:rl,active:true,addedAt:new Date().toISOString(),addedBy:myMail(),note:''});$('aem').value=''}})};
+$('adl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-aid]').dataset.aid,x=ADM.find(a=>a.id===id);if(!x)return;const k=b.dataset.a,{id:_i,...base}=x;
+ if(k==='del')return runOp({path:'admin_users',detail:id+' حذف',ok:'✓ مدیر حذف شد',validate:()=>isOwner()?true:'فقط مدیر اصلی.',confirm:['حذف مدیر',id+' دیگر به پنل دسترسی نخواهد داشت.','حذف'],exec:()=>db.collection('admin_users').doc(id).delete()});
+ runOp({path:'admin_users',detail:id+' '+k,ok:k==='off'?'✓ مدیر غیرفعال شد':'✓ مدیر فعال شد',validate:()=>isOwner()?true:'فقط مدیر اصلی.',confirm:k==='off'?['غیرفعال‌سازی مدیر',id+' فوراً دسترسی خود را از دست می‌دهد.','غیرفعال کن']:null,exec:()=>db.collection('admin_users').doc(id).set({...base,active:k==='on'})})};
 reset();
 </script></body></html>
