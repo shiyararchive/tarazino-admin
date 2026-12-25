@@ -197,7 +197,7 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
    <div class="card" id="thl2"><h2>گفتگو با کاربران</h2><p class="sub">هر کاربری که از داخل برنامه پیام بدهد اینجا دیده می‌شود. پاسخ شما به‌صورت اعلان به همان کاربر می‌رسد.</p>
     <input type="search" id="thq" placeholder="جستجوی نام یا ایمیل…"><div id="thl"><div class="empty">در حال بارگذاری…</div></div></div>
    <div class="card hide" id="thv"><div class="acts"><button class="btn ghost sm" id="thb">بازگشت</button></div>
-    <div id="thmsgs" style="margin:12px 0;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
+    <div id="thinfo"></div><div id="thmsgs" style="margin:12px 0;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:8px"></div>
     <div class="qr" id="thqr"></div><textarea id="thm" maxlength="1000" placeholder="پاسخ به کاربر…"></textarea>
     <label class="sw"><input type="checkbox" id="thn" checked><i></i>🔔 ارسال اعلان به گوشی کاربر</label>
     <button class="btn w" id="ths">ارسال</button></div>
@@ -572,7 +572,7 @@ const rows=()=>{const by=new Map(SB.map(x=>[String(x.email||x.id).toLowerCase(),
  return list.sort((a,b)=>b.on-a.on||b.last-a.last)};
 window.__UR=()=>rows().filter(x=>!x.deleted);
 const has=x=>['act','soon'].includes(x.st);
-const F={all:['همه',()=>true],has:['اشتراک‌دار',has],no:['بدون اشتراک',x=>!has(x)],on:['آنلاین',x=>x.on],off:['آفلاین',x=>!x.on],blk:['مسدود',x=>x.blocked&&!x.deleted],del:['حذف‌شده',x=>x.deleted]};
+const F={all:['همه',()=>true],has:['اشتراک‌دار',has],no:['بدون اشتراک',x=>!has(x)],on:['آنلاین',x=>x.on],off:['آفلاین',x=>!x.on],blk:['مسدود',x=>x.blocked&&!x.deleted],del:['حذف‌شده',x=>x.deleted],inst:['نصب دارند',x=>x.last&&Date.now()-x.last<30*DAY],gone:['احتمالاً حذف کرده‌اند',x=>x.last&&Date.now()-x.last>=30*DAY]};
 const LB={act:['act','اشتراک فعال'],soon:['soon','رو به انقضا'],exp:['exp','منقضی'],susp:['susp','معلق'],trial:['soon','ماه رایگان'],none:['susp','بدون اشتراک']};
 const shown=()=>rows().filter(x=>F[filt][1](x)&&(filt==='del'||!x.deleted)&&(!q||(x.email+' '+x.name+' '+(x.phone||'')).toLowerCase().includes(q)));
 function draw(){
@@ -715,11 +715,12 @@ $('psave').onclick=()=>{const old=C.plans.find(p=>p.id===pid),d={name:V('pn2'),t
  op('plans',d.name,async()=>{const r=ref('plans',pid),b=db.batch();b.set(r,d);if(d.trial)C.plans.filter(p=>p.trial&&p.id!==r.id).forEach(p=>b.update(ref('plans',p.id),{trial:false}));await b.commit();pid=null;['pn2','pp','pd','pv'].forEach(i=>$(i).value='');$('ptr').checked=false;$('pf').querySelectorAll('input').forEach(x=>x.checked=false)})};
 function drawX(){const l=(typeof SUBS!=='undefined'?SUBS:[]).filter(x=>subSt(x)==='exp');$('xlist').innerHTML=l.map(x=>row(x.id,esc(x.email||x.id),esc(x.plan)+' · پایان: '+fmt(x.endAt),[['xpick','تمدید']])).join('')||empty}
 setInterval(()=>{if($('pg-billing').classList.contains('on')||$('pg-billing').offsetParent)drawX()},5000);
-async function manage(a){const email=V('me').toLowerCase(),p=C.plans.find(x=>x.id===$('mp2').value);
+window.__M={manage,plans:()=>C.plans.filter(p=>p.active!==false)};
+async function manage(a,em,pl,dd){const email=String(em??V('me')).toLowerCase(),p=C.plans.find(x=>x.id===(pl??$('mp2').value));
  if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);
  if(a==='dev')return op('devices',email,async()=>{const r=await db.collection('user_registry').where('email','==',email).get();if(r.empty)throw new Error('کاربر در برنامه ثبت نشده است');for(const d of r.docs)await db.collection('users').doc(d.id).collection('private').doc('devices').delete()},['بازنشانی دستگاه‌ها','دستگاه‌های ثبت‌شدهٔ '+email+' پاک می‌شوند.','بازنشانی']);
  if((a==='on'||a==='renew')&&!p)return toast('پلن را انتخاب کنید',1);
- const days=Number(V('md2'))||(p&&p.days)||30,name={on:'فعال‌سازی',renew:'تمدید',free:'اشتراک رایگان',cancel:'لغو',block:'مسدودی'}[a];
+ const days=Number(dd??V('md2'))||(p&&p.days)||30,name={on:'فعال‌سازی',renew:'تمدید',free:'اشتراک رایگان',cancel:'لغو',block:'مسدودی'}[a];
  op('subscriptions',email+' '+name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():null;
   if(!x&&(a==='cancel'||a==='renew'||a==='block'))throw new Error('این کاربر اشتراک ندارد');
   const now=Date.now(),o=x||{};let plan=o.plan,end=o.endAt,status=o.status||'active',start=o.startAt||iso(),act=name;
@@ -732,6 +733,4 @@ $('bp').onchange=price;$('bc').oninput=price;$('tq').oninput=draw;
 $('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=price();if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);if(!p||err)return toast(err||'پلن را انتخاب کنید',1);
  const btn=$('bsave');btn.disabled=true;
  await op('payments',email+' '+p.name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():{},now=Date.now(),end=new Date(Math.max(now,Date.parse(x.endAt)||0)+p.days*DAY).toISOString(),b=db.batch();
-  b.set(ref('subscriptions',email),{email,plan:p.name,startAt:x.startAt||iso(),endAt:end,status:'active',note:x.note||'',updatedAt:iso(),updatedBy:myMail(),history:hist(x,'پرداخت '+p.name,end)});
-  b.set(ref('payments'),{email,plan:p.name,amount,code:d?d.id:'',at:iso(),by:myMail(),void:false});
-  if(d)b
+  b.set(ref('subscriptions',email),{email,plan:p.name,startA
