@@ -565,7 +565,7 @@ let REG=[],SB=[],UA={},filt='all',q='',from='',at=0,offs=[];
 const ms=v=>v&&v.toDate?v.toDate().getTime():typeof v==='number'?v:Date.parse(v)||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({REG,SB,UA,at}))}catch(e){}};
 const rows=()=>{const by=new Map(SB.map(x=>[String(x.email||x.id).toLowerCase(),x])),seen=new Set();
- const make=(r,x)=>{let st,end=0;if(x){st=subSt(x);end=Date.parse(x.endAt)||0}else{end=r.trial?r.trial+30*DAY:0;st=end>Date.now()?'trial':'none'}
+ const make=(r,x)=>{let st,end=0;if(x){st=subSt(x);end=Date.parse(x.endAt)||0}else{end=r.trial?r.trial+(window.__TRIAL||30)*DAY:0;st=end>Date.now()?'trial':'none'}
   const m=UA[r.uid]||{};return{...r,name:m.name||r.name,phone:m.phone||'',note:m.note||'',blocked:!!m.blocked,deleted:!!m.deleted,st,end,plan:x?x.plan:'',on:navigator.onLine&&from==='live'&&Date.now()-r.last<ON}};
  const list=[...REG,...Object.keys(UA).filter(id=>UA[id].deleted&&!REG.some(r=>r.uid===id)).map(id=>({uid:id,email:UA[id].email||'',name:'',last:0,made:0,trial:0,v:''}))].map(r=>{const e=r.email.toLowerCase();seen.add(e);return make(r,by.get(e))});
  by.forEach((x,e)=>{if(!seen.has(e))list.push(make({email:e,name:'',last:0,trial:0,v:'',pf:''},x))});
@@ -663,7 +663,9 @@ sec('content',card('افزودن و ویرایش محتوا',`<div ${gap}><selec
 <label class="sw"><input type="checkbox" id="cp"><i></i>منتشر شود</label><div class="acts"><button class="btn" id="csave">ذخیره</button><button class="btn ghost" id="cnew">فرم خالی</button></div></div>`)
 +card('مدیریت دسته‌بندی‌ها',`<div class="acts">${inp('gn2','نام دسته','type="text" maxlength="40" style="flex:1"')}<button class="btn" id="gadd">افزودن</button></div><div id="glist"></div>`)
 +card('محتوا و صفحات برنامه',`<div class="chips" id="cchips"></div><div id="clist"></div>`));
-sec('billing',card('پلن‌ها و قیمت اشتراک',`<div ${gap}>${inp('pn2','نام پلن','type="text" maxlength="40"')}<select id="pt"><option value="vip">ویژه</option><option value="free">رایگان</option></select>${inp('pp','قیمت (تومان)','type="text" inputmode="numeric"')}${inp('pd','مدت (روز)','type="number" min="1"')}<button class="btn" id="psave">ذخیره پلن</button></div><div id="plist"></div>`)
+sec('billing',card('پلن‌ها و قیمت اشتراک',`<div ${gap}>${inp('pn2','نام پلن','type="text" maxlength="40"')}<select id="pt"><option value="vip">ویژه</option><option value="free">رایگان</option></select>${inp('pp','قیمت (تومان)','type="text" inputmode="numeric"')}${inp('pd','مدت (روز)','type="number" min="1"')}${inp('pv','تعداد دستگاه مجاز (خالی = نامحدود)','type="number" min="1"')}<label class="l">امکانات این پلن (هیچ‌کدام = همه باز)</label><div id="pf">${[['reports','گزارش‌ها'],['budget','بودجه'],['loan','اقساط'],['invoices','فاکتورها'],['stock','انبار و فروش'],['family','خانواده']].map(f=>`<label class="sw"><input type="checkbox" value="${f[0]}"><i></i>${f[1]}</label>`).join('')}</div><label class="sw"><input type="checkbox" id="ptr"><i></i>پلن آزمایشی کاربران جدید</label><button class="btn" id="psave">ذخیره پلن</button></div><div id="plist"></div>`)
++card('مدیریت دستی اشتراک کاربر',`<div ${gap}>${inp('me','ایمیل کاربر','type="email" dir="ltr"')}<select id="mp2"></select>${inp('md2','مدت به روز (خالی = مدت پلن)','type="number" min="1"')}<div class="acts" style="flex-wrap:wrap"><button class="btn" data-m="on">فعال‌سازی</button><button class="btn" data-m="renew">تمدید</button><button class="btn ghost" data-m="free">اشتراک رایگان</button><button class="btn ghost" data-m="cancel">لغو</button><button class="btn ghost" data-m="block">مسدود / رفع مسدودی</button><button class="btn ghost" data-m="dev">بازنشانی دستگاه‌ها</button></div></div>`)
++card('اشتراک‌های منقضی‌شده',`<div id="xlist"></div>`)
 +card('ثبت پرداخت و تمدید',`<div ${gap}>${inp('be','ایمیل کاربر','type="email" dir="ltr"')}<select id="bp"></select>${inp('bc','کد تخفیف (اختیاری)','type="text" dir="ltr"')}<div class="dg" id="bsum"></div><button class="btn" id="bsave">ثبت و تمدید</button><button class="btn ghost" data-go="subs">لغو و مدیریت اشتراک‌ها</button></div>`)
 +card('گزارش درآمد',`<div class="st" id="rk"></div><div id="rm2"></div><button class="btn ghost sm" id="rcsv">خروجی CSV</button>`)
 +card('تراکنش‌ها',`${inp('tq','جستجوی ایمیل','type="search"')}<div id="tlist"></div>`)
@@ -684,8 +686,10 @@ function draw(){
  $('glist').innerHTML=C.categories.map(g=>row(g.id,esc(g.name),fa(C.content.filter(x=>x.cat===g.id).length)+' محتوا',[['gedit','تغییر نام'],['gdel','حذف']])).join('')||empty;
  $('cchips').innerHTML=[['all','همه'],['post','مطالب'],['page','صفحات برنامه']].map(k=>`<button type="button" class="chip ${kind===k[0]?'on':''}" data-k="${k[0]}">${k[1]}</button>`).join('');
  $('clist').innerHTML=C.content.filter(x=>kind==='all'||x.kind===kind).map(x=>row(x.id,esc(x.title),(x.kind==='page'?'صفحه':'مطلب')+' · '+(x.published?'منتشر شده':'پیش‌نویس')+' · '+fmt(x.updatedAt),[['cedit','ویرایش'],['cpub',x.published?'لغو انتشار':'انتشار'],['cdel','حذف']])).join('')||empty;
- opts($('bp'),C.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price)})</option>`).join(''));price();
- $('plist').innerHTML=C.plans.map(p=>row(p.id,esc(p.name),(p.type==='free'?'رایگان':'ویژه')+' · '+money(p.price)+' · '+fa(p.days)+' روز',[['pedit','ویرایش'],['pdel','حذف']])).join('')||empty;
+ const on=C.plans.filter(p=>p.active!==false),po=l=>l.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price)})</option>`).join('');
+ opts($('bp'),po(on));opts($('mp2'),po(on));price();window.__TRIAL=(on.find(p=>p.trial)||{}).days;
+ $('plist').innerHTML=C.plans.map(p=>row(p.id,esc(p.name),(p.trial?'آزمایشی · ':'')+(p.type==='free'?'رایگان':'ویژه')+' · '+money(p.price)+' · '+fa(p.days)+' روز · دستگاه: '+(p.devices?fa(p.devices):'نامحدود')+' · امکانات: '+(p.features&&p.features.length?fa(p.features.length):'همه')+(p.active===false?' · غیرفعال':''),[['pedit','ویرایش'],['ptog',p.active===false?'فعال':'غیرفعال'],['pdel','حذف']])).join('')||empty;
+ drawX();
  $('dlist').innerHTML=C.discounts.map(d=>row(d.id,esc(d.id),fa(d.percent)+'٪ · استفاده '+fa(d.used||0)+(d.max?' از '+fa(d.max):'')+(d.expires?' · تا '+esc(d.expires):'')+(d.active?'':' · غیرفعال'),[['dtog',d.active?'غیرفعال':'فعال'],['ddel','حذف']])).join('')||empty;
  const P=[...C.payments].sort((a,b)=>b.at.localeCompare(a.at)),ok=P.filter(x=>!x.void),sum=l=>l.reduce((a,x)=>a+x.amount,0),mk=d=>new Date(d).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
  const M=new Map();ok.forEach(x=>M.set(mk(x.at),(M.get(mk(x.at))||0)+x.amount));
@@ -705,7 +709,24 @@ const op=(path,detail,exec,confirm)=>runOp({path,detail,exec,confirm,ok:'✓ ا�
 $('csave').onclick=async()=>{const d={kind:V('ck'),title:V('ct'),cat:V('cc'),body:V('cb'),image:img,file:file,published:$('cp').checked,updatedAt:iso()};if(!d.title)return toast('عنوان لازم است',1);
  if(new Blob([JSON.stringify(d)]).size>9e5)return toast('حجم محتوا زیاد است',1);if(await op('content',d.title,()=>ref('content',eid).set(d))!==false)blank()};
 $('gadd').onclick=()=>{const name=V('gn2');if(name)op('categories',name,async()=>{await ref('categories').set({name});$('gn2').value=''})};
-$('psave').onclick=()=>{const d={name:V('pn2'),type:V('pt'),price:V('pt')==='free'?0:num('pp'),days:Number(V('pd'))};if(!d.name||!(d.days>0)||!(d.price>=0))return toast('نام، قیمت و مدت را درست وارد کنید',1);op('plans',d.name,async()=>{await ref('plans',pid).set(d);pid=null;['pn2','pp','pd'].forEach(i=>$(i).value='')})};
+$('psave').onclick=()=>{const old=C.plans.find(p=>p.id===pid),d={name:V('pn2'),type:V('pt'),price:V('pt')==='free'?0:num('pp'),days:Number(V('pd')),devices:Number(V('pv'))||0,features:[...$('pf').querySelectorAll('input:checked')].map(x=>x.value),trial:$('ptr').checked,active:old?old.active!==false:true};
+ if(!d.name||!(d.days>0)||!(d.price>=0))return toast('نام، قیمت و مدت را درست وارد کنید',1);
+ if(C.plans.some(p=>p.id!==pid&&p.name===d.name))return toast('پلنی با این نام هست',1);
+ op('plans',d.name,async()=>{const r=ref('plans',pid),b=db.batch();b.set(r,d);if(d.trial)C.plans.filter(p=>p.trial&&p.id!==r.id).forEach(p=>b.update(ref('plans',p.id),{trial:false}));await b.commit();pid=null;['pn2','pp','pd','pv'].forEach(i=>$(i).value='');$('ptr').checked=false;$('pf').querySelectorAll('input').forEach(x=>x.checked=false)})};
+function drawX(){const l=(typeof SUBS!=='undefined'?SUBS:[]).filter(x=>subSt(x)==='exp');$('xlist').innerHTML=l.map(x=>row(x.id,esc(x.email||x.id),esc(x.plan)+' · پایان: '+fmt(x.endAt),[['xpick','تمدید']])).join('')||empty}
+setInterval(()=>{if($('pg-billing').classList.contains('on')||$('pg-billing').offsetParent)drawX()},5000);
+async function manage(a){const email=V('me').toLowerCase(),p=C.plans.find(x=>x.id===$('mp2').value);
+ if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);
+ if(a==='dev')return op('devices',email,async()=>{const r=await db.collection('user_registry').where('email','==',email).get();if(r.empty)throw new Error('کاربر در برنامه ثبت نشده است');for(const d of r.docs)await db.collection('users').doc(d.id).collection('private').doc('devices').delete()},['بازنشانی دستگاه‌ها','دستگاه‌های ثبت‌شدهٔ '+email+' پاک می‌شوند.','بازنشانی']);
+ if((a==='on'||a==='renew')&&!p)return toast('پلن را انتخاب کنید',1);
+ const days=Number(V('md2'))||(p&&p.days)||30,name={on:'فعال‌سازی',renew:'تمدید',free:'اشتراک رایگان',cancel:'لغو',block:'مسدودی'}[a];
+ op('subscriptions',email+' '+name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():null;
+  if(!x&&(a==='cancel'||a==='renew'||a==='block'))throw new Error('این کاربر اشتراک ندارد');
+  const now=Date.now(),o=x||{};let plan=o.plan,end=o.endAt,status=o.status||'active',start=o.startAt||iso(),act=name;
+  if(a==='cancel')end=new Date(now-1000).toISOString();
+  else if(a==='block'){status=status==='suspended'?'active':'suspended';act=status==='active'?'رفع مسدودی':'مسدودی'}
+  else{plan=a==='free'?(p&&p.type==='free'?p.name:'رایگان'):p.name;status='active';if(a!=='renew')start=iso();end=new Date((a==='renew'?Math.max(now,Date.parse(o.endAt)||0):now)+days*DAY).toISOString()}
+  await ref('subscriptions',email).set({email,plan,startAt:start,endAt:end,status,note:o.note||'',updatedAt:iso(),updatedBy:myMail(),history:hist(x,act,end)})},[name,email,'تأیید'])}
 $('dsave').onclick=()=>{const id=V('dc').toUpperCase(),percent=Number(V('dp'));if(!/^[A-Z0-9_-]{3,24}$/.test(id)||!(percent>0&&percent<=100))return toast('کد یا درصد درست نیست',1);op('discounts',id,()=>ref('discounts',id).set({percent,max:Number(V('dm'))||0,expires:V('dx'),active:true},{merge:true}))};
 $('bp').onchange=price;$('bc').oninput=price;$('tq').oninput=draw;
 $('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=price();if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);if(!p||err)return toast(err||'پلن را انتخاب کنید',1);
@@ -713,22 +734,4 @@ $('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=
  await op('payments',email+' '+p.name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():{},now=Date.now(),end=new Date(Math.max(now,Date.parse(x.endAt)||0)+p.days*DAY).toISOString(),b=db.batch();
   b.set(ref('subscriptions',email),{email,plan:p.name,startAt:x.startAt||iso(),endAt:end,status:'active',note:x.note||'',updatedAt:iso(),updatedBy:myMail(),history:hist(x,'پرداخت '+p.name,end)});
   b.set(ref('payments'),{email,plan:p.name,amount,code:d?d.id:'',at:iso(),by:myMail(),void:false});
-  if(d)b.update(ref('discounts',d.id),{used:firebase.firestore.FieldValue.increment(1)});await b.commit();$('be').value=$('bc').value=''},['ثبت پرداخت',email+' · '+p.name+' · '+money(amount),'ثبت']);
- btn.disabled=false};
-function ren(g){const n=prompt('نام جدید دسته',g.name);if(n&&n.trim())op('categories',n.trim(),()=>ref('categories',g.id).set({name:n.trim().slice(0,40)}))}
-$('pg-content').onclick=$('pg-billing').onclick=e=>{const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;return draw()}
- const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,a=b.dataset.a,col={g:'categories',c:'content',p:'plans',d:'discounts',t:'payments'}[a[0]],x=C[col].find(y=>y.id===id);if(!x)return;
- if(a==='gedit')return ren(x);
- if(a.endsWith('del'))return op(col,id+' حذف',()=>ref(col,id).delete(),['حذف',(x.title||x.name||id)+' برای همیشه حذف می‌شود.','حذف']);
- if(a==='cpub')return op(col,x.title,()=>ref(col,id).update({published:!x.published,updatedAt:iso()}));
- if(a==='dtog')return op(col,id,()=>ref(col,id).update({active:!x.active}));
- if(a==='tvoid')return op(col,x.email+' ابطال',()=>ref(col,id).update({void:true}),['ابطال تراکنش','از درآمد کم می‌شود. اشتراک را باید جداگانه لغو کنید.','ابطال']);
- if(a==='pedit'){pid=id;$('pn2').value=x.name;$('pt').value=x.type;$('pp').value=x.price;$('pd').value=x.days}
- if(a==='cedit'){eid=id;$('ck').value=x.kind;$('ct').value=x.title;$('cc').value=x.cat||'';$('cb').value=x.body||'';img=x.image||'';file=x.file||null;$('cp').checked=!!x.published;prev()}
- scrollTo(0,0)};
-$('rcsv').onclick=()=>{if(!C.payments.length)return toast('تراکنشی نیست');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
- _dl('tarazino-payments.csv','\ufeff'+[['ایمیل','پلن','مبلغ','کد','تاریخ','باطل']].concat(C.payments.map(x=>[x.email,x.plan,x.amount,x.code,x.at,x.void?'بله':''])).map(r=>r.map(c).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
-auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];Object.keys(C).forEach(k=>C[k]=[]);if(!u)return;let warned=false;
- Object.keys(C).forEach(k=>offs.push(db.collection(k).limit(1000).onSnapshot(s=>{C[k]=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{if(!warned){warned=true;$('clist').innerHTML='<div class="empty">دسترسی ندارید یا قوانین جدید Publish نشده است.</div>'}})))});
-}
-</script></body></html>
+  if(d)b
