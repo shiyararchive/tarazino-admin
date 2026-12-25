@@ -94,7 +94,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .pwr{position:relative}.pwr input{padding-left:46px}.pwr button{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
 .lfoot{margin-top:14px;text-align:center;color:var(--mut);font-size:11.5px}
 /* ---- نقش‌ها، اشتراک‌ها و مدیران ---- */
-body:not([data-role=owner]) #gadm{display:none}
+body:not([data-role=owner]) #gadm{display:none}body[data-role=support] #gdash{display:none}
 body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):not([data-go=home]){display:none}
 .kp4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}@media(min-width:700px){.kp4{grid-template-columns:repeat(4,1fr)}}
 .kp4>div{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}.kp4 b{display:block;font:800 22px Inter,Vazirmatn}.kp4 span{font-size:12px;color:var(--mut)}
@@ -121,6 +121,10 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
  <main>
   <section class="pg on" id="pg-home">
    <div class="hero" id="hero"></div>
+   <div class="card" id="gdash"><h2>آمار کاربران</h2><div class="st" id="gk"></div>
+    <h2 style="margin-top:16px">رشد کاربران (۶ ماه)</h2><div id="gg"></div>
+    <h2 style="margin-top:16px">بازدید ماهانه</h2><div id="gm"></div><p class="sub" id="gn" style="margin:8px 0 0"></p>
+    <h2 style="margin-top:16px">فعالیت‌های اخیر</h2><div id="ga"></div><button class="btn ghost sm" data-go="audit" style="margin-top:8px">گزارش کامل</button></div>
    <div class="st" id="stats"></div>
    <div class="card"><h2 id="h-q"></h2><div class="acts"><button class="btn" data-go="compose">'+'</button><button class="btn ghost" data-go="release">انتشار نسخه</button><button class="btn ghost" data-go="inbox">نظرات کاربران</button></div></div>
    <div class="card"><h2 id="h-u"></h2><p class="sub">آمار ناشناس: هر دستگاه روزی حداکثر یک بار شمرده می‌شود.</p><div class="st" id="ust"></div><div id="uch" style="margin-top:14px"></div><div id="uvs" style="margin-top:10px"></div><button class="btn ghost sm" id="urf" style="margin-top:10px">بازخوانی آمار</button></div>
@@ -205,6 +209,12 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
     <div class="chips" id="achips"></div><input type="search" id="aq" placeholder="جستجو در گزارش…"><div id="alist"><div class="empty">در حال بارگذاری…</div></div></div>
   </section>
 
+  <section class="pg" id="pg-users">
+   <div class="card"><h2>مدیریت کاربران</h2><p class="sub" id="unote">در حال بارگذاری…</p>
+    <div class="kp4" id="ukp"></div><div class="chips" id="uchips"></div>
+    <input type="search" id="uq" placeholder="جستجوی نام یا ایمیل…"><div id="ulist"></div>
+    <button class="btn ghost sm" id="ucsv" style="margin-top:12px">خروجی CSV</button></div>
+  </section>
   <section class="pg" id="pg-subs">
    <div class="card"><div class="acts"><button class="btn ghost sm" data-go="profile">بازگشت</button><button class="btn ghost sm" id="scsv">خروجی CSV</button></div>
     <h2>اشتراک‌ها</h2><p class="sub">اشتراک هر کاربر با ایمیل او ثبت می‌شود. کاربر وضعیت اشتراک خودش را در برنامه می‌بیند و هشدار انقضا می‌گیرد.</p>
@@ -250,7 +260,7 @@ $('go').onclick=async()=>{const m=$('lmsg');m.textContent='';m.className='msg';t
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('forgot').onclick=async()=>{const m=$('lmsg'),v=$('em').value.trim();if(!v){m.textContent='ایمیل را بنویسید.';m.className='msg err';return}try{await auth.sendPasswordResetEmail(v);m.textContent='✓ ایمیل بازیابی ارسال شد.';m.className='msg ok'}catch(e){m.textContent=errText(e);m.className='msg err'}};
 /* ---- ناوبری ---- */
-const TABS=[['home','داشبورد','chart'],['list','پیام‌ها','list'],['release','نسخه','rocket'],['inbox','نظرات','inbox'],['chat','گفتگو','send'],['profile','پروفایل','user']];
+const TABS=[['home','داشبورد','chart'],['users','کاربران','users'],['list','پیام‌ها','list'],['release','نسخه','rocket'],['inbox','نظرات','inbox'],['chat','گفتگو','send'],['profile','پروفایل','user']];
 $('nv').innerHTML=TABS.map(t=>`<button data-go="${t[0]}" style="position:relative">${ic(t[2])}<span>${t[1]}</span>${t[0]=='inbox'?'<em id="ibd" class="hide" style="position:absolute;top:2px;right:22%;background:#d6303a;color:#fff;font:800 10px/16px Vazirmatn;min-width:16px;border-radius:99px;padding:0 4px;font-style:normal"></em>':''}</button>`).join('');
 const go=p=>{document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id=='pg-'+p));const hl=p=='compose'?'list':p;document.querySelectorAll('[data-go]').forEach(b=>{if(b.closest('nav'))b.classList.toggle('on',b.dataset.go==hl)});scrollTo(0,0);if(p=='home')loadStats()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -495,7 +505,7 @@ $('acsv').onclick=()=>{if(!AUD.length)return toast('گزارشی برای خرو
  _dl('tarazino-audit-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+[['زمان','مدیر','عملیات','جزئیات','مسیر','نتیجه','خطا']].concat(AUD.map(x=>[x.at,x.admin,x.op,x.detail,x.path,x.ok?'موفق':'ناموفق',x.err||''])).map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
 
 /* ===== نقش‌ها: ورود فقط برای مدیران ===== */
-window.PGT={audit:'گزارش فعالیت',subs:'اشتراک‌ها',admins:'مدیران'};
+window.PGT={users:'مدیریت کاربران',audit:'گزارش فعالیت',subs:'اشتراک‌ها',admins:'مدیران'};
 const isOwner=()=>ROLE==='owner';
 auth.onAuthStateChanged(async u=>{ROLE=null;document.body.dataset.role='';if(!u)return;
  const e=String(u.email||'').toLowerCase();
@@ -547,4 +557,178 @@ $('adl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=
  if(k==='del')return runOp({path:'admin_users',detail:id+' حذف',ok:'✓ مدیر حذف شد',validate:()=>isOwner()?true:'فقط مدیر اصلی.',confirm:['حذف مدیر',id+' دیگر به پنل دسترسی نخواهد داشت.','حذف'],exec:()=>db.collection('admin_users').doc(id).delete()});
  runOp({path:'admin_users',detail:id+' '+k,ok:k==='off'?'✓ مدیر غیرفعال شد':'✓ مدیر فعال شد',validate:()=>isOwner()?true:'فقط مدیر اصلی.',confirm:k==='off'?['غیرفعال‌سازی مدیر',id+' فوراً دسترسی خود را از دست می‌دهد.','غیرفعال کن']:null,exec:()=>db.collection('admin_users').doc(id).set({...base,active:k==='on'})})};
 reset();
+</script><script>
+/* ===== همهٔ حساب‌ها: با و بدون اشتراک، آنلاین و آفلاین ===== */
+{
+const KEY='tzadm_users',ON=7*6e4;
+let REG=[],SB=[],UA={},filt='all',q='',from='',at=0,offs=[];
+const ms=v=>v&&v.toDate?v.toDate().getTime():typeof v==='number'?v:Date.parse(v)||0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({REG,SB,UA,at}))}catch(e){}};
+const rows=()=>{const by=new Map(SB.map(x=>[String(x.email||x.id).toLowerCase(),x])),seen=new Set();
+ const make=(r,x)=>{let st,end=0;if(x){st=subSt(x);end=Date.parse(x.endAt)||0}else{end=r.trial?r.trial+30*DAY:0;st=end>Date.now()?'trial':'none'}
+  const m=UA[r.uid]||{};return{...r,name:m.name||r.name,phone:m.phone||'',note:m.note||'',blocked:!!m.blocked,deleted:!!m.deleted,st,end,plan:x?x.plan:'',on:navigator.onLine&&from==='live'&&Date.now()-r.last<ON}};
+ const list=[...REG,...Object.keys(UA).filter(id=>UA[id].deleted&&!REG.some(r=>r.uid===id)).map(id=>({uid:id,email:UA[id].email||'',name:'',last:0,made:0,trial:0,v:''}))].map(r=>{const e=r.email.toLowerCase();seen.add(e);return make(r,by.get(e))});
+ by.forEach((x,e)=>{if(!seen.has(e))list.push(make({email:e,name:'',last:0,trial:0,v:'',pf:''},x))});
+ return list.sort((a,b)=>b.on-a.on||b.last-a.last)};
+window.__UR=()=>rows().filter(x=>!x.deleted);
+const has=x=>['act','soon'].includes(x.st);
+const F={all:['همه',()=>true],has:['اشتراک‌دار',has],no:['بدون اشتراک',x=>!has(x)],on:['آنلاین',x=>x.on],off:['آفلاین',x=>!x.on],blk:['مسدود',x=>x.blocked&&!x.deleted],del:['حذف‌شده',x=>x.deleted]};
+const LB={act:['act','اشتراک فعال'],soon:['soon','رو به انقضا'],exp:['exp','منقضی'],susp:['susp','معلق'],trial:['soon','ماه رایگان'],none:['susp','بدون اشتراک']};
+const shown=()=>rows().filter(x=>F[filt][1](x)&&(filt==='del'||!x.deleted)&&(!q||(x.email+' '+x.name+' '+(x.phone||'')).toLowerCase().includes(q)));
+function draw(){
+ const all=rows().filter(x=>!x.deleted||filt==='del'),gone=rows().filter(x=>x.deleted).length,n=k=>all.filter(F[k][1]).length;
+ $('unote').textContent=(from==='live'&&navigator.onLine?'اطلاعات زنده':'حالت آفلاین: آخرین فهرست ذخیره‌شده'+(at?' ('+fmt(at)+')':' (هنوز چیزی ذخیره نشده)'))+' · فقط کاربرانی که در برنامه وارد حساب شده‌اند دیده می‌شوند.';
+ $('ukp').innerHTML=['has','no','on','off'].map(k=>`<div><b>${fa(n(k))}</b><span>${F[k][0]}</span></div>`).join('');
+ $('uchips').innerHTML=Object.keys(F).map(k=>`<button type="button" class="chip ${filt===k?'on':''}" data-uf="${k}">${F[k][0]} (${fa(k==='del'?gone:n(k))})</button>`).join('');
+ const l=shown();
+ $('ulist').innerHTML=l.length?l.map(x=>`<div class="it"><div><span class="dot ${x.on?'':'off'}" style="display:inline-block;margin-inline-end:8px"></span><b>${esc(x.name||'بدون نام')}</b><span class="bd ${LB[x.st][0]}">${LB[x.st][1]}</span></div>
+  <div dir="ltr" style="text-align:right;word-break:break-all">${esc(x.email||'—')}</div>
+  <small style="color:var(--mut)">${x.on?'آنلاین':x.last?'آخرین بازدید: '+fmt(x.last):'هنوز وارد برنامه نشده'}${x.end?' · پایان: '+fmt(x.end):''}${x.plan?' · '+esc(x.plan):''}${x.v?' · نسخه '+esc(x.v):''}</small>
+  <small style="display:block;color:var(--mut)">ثبت‌نام: ${x.made?fmt(x.made):'—'} · آخرین فعالیت: ${x.last?fmt(x.last):'—'}${x.phone?' · '+esc(x.phone):''}${x.note?' · '+esc(x.note):''}</small>
+  ${x.uid?`<div class="sa" data-u="${esc(x.uid)}">${x.blocked?'<span class="bd exp">مسدود</span>':''}<button type="button" data-a="view">مشاهده</button>${x.deleted?'':'<button type="button" data-a="edit">ویرایش</button>'}<button type="button" data-a="block">${x.blocked?'آزادسازی':'مسدودسازی'}</button>${x.deleted?'':'<button type="button" class="dg" data-a="del">حذف حساب</button>'}</div>`:''}</div>`).join(''):'<div class="empty">کاربری پیدا نشد</div>';
+}
+const fail=e=>{$('unote').textContent=e.code==='permission-denied'?'دسترسی ندارید؛ قوانین Firestore را Publish کنید.':'خطا: '+e.message};
+auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];REG=[];SB=[];UA={};at=0;from='';
+ if(!u){$('ulist').innerHTML='';return}
+ try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c){REG=c.REG;SB=c.SB;UA=c.UA||{};at=c.at;from='cache'}}catch(e){}
+ draw();
+ offs.push(db.collection('user_registry').limit(2000).onSnapshot({includeMetadataChanges:true},s=>{
+  if(s.metadata.fromCache&&!s.size)return;
+  REG=s.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{uid:d.id,email:x.email||'',name:x.name||'',last:ms(x.lastSeen),trial:ms(x.trialStartAt),made:ms(x.createdAt)||ms(x.trialStartAt),v:x.appVersion||'',pf:x.platform||''}});
+  from=s.metadata.fromCache?'cache':'live';if(from==='live'){at=Date.now();save()}draw()},fail));
+ offs.push(db.collection('user_admin').limit(2000).onSnapshot(s=>{if(s.metadata.fromCache&&!s.size)return;UA=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));save();draw()},fail));
+ offs.push(db.collection('subscriptions').limit(2000).onSnapshot(s=>{if(s.metadata.fromCache&&!s.size)return;SB=s.docs.map(d=>{const x=d.data();return{id:d.id,email:x.email,plan:x.plan,endAt:x.endAt,status:x.status}});save();draw()},fail));
+});
+const put=(x,d)=>db.collection('user_admin').doc(x.uid).set({...d,email:x.email,updatedAt:new Date().toISOString()},{merge:true});
+const wipe=async x=>{await put(x,{blocked:true,deleted:true,name:'',phone:'',note:''});
+ const t=db.collection('threads').doc(x.uid);for(;;){const m=await t.collection('messages').limit(400).get();if(m.empty)break;const b=db.batch();m.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+ await t.delete();await db.collection('users').doc(x.uid).collection('private').doc('appData').delete();
+ if(x.email)await db.collection('subscriptions').doc(x.email.toLowerCase()).delete();await db.collection('user_registry').doc(x.uid).delete()};
+function form(x){const b=$('md');b.innerHTML=`<div class="bx"><h3>ویرایش کاربر</h3><label class="l">نام</label><input type="text" id="en" maxlength="80" value="${esc(x.name)}"><label class="l">تلفن</label><input type="text" id="ep" maxlength="20" dir="ltr" value="${esc(x.phone)}"><label class="l">یادداشت مدیر</label><input type="text" id="eo" maxlength="200" value="${esc(x.note)}"><div class="acts" style="margin-top:14px"><button class="btn ghost" id="ec">انصراف</button><button class="btn" id="es">ذخیره</button></div></div>`;
+ b.classList.remove('hide');b.onclick=null;$('ec').onclick=()=>b.classList.add('hide');
+ $('es').onclick=()=>{const d={name:$('en').value.trim(),phone:$('ep').value.trim(),note:$('eo').value.trim()};b.classList.add('hide');runOp({path:'user_admin',detail:x.email+' ویرایش',ok:'✓ ذخیره شد',exec:()=>put(x,d)})}}
+$('ulist').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-u]').dataset.u,x=rows().find(r=>r.uid===id);if(!x)return;const a=b.dataset.a;
+ if(a==='view')return ask(x.name||'کاربر',[x.email,'ثبت‌نام: '+(x.made?fmt(x.made):'—'),'آخرین فعالیت: '+(x.last?fmt(x.last):'—'),'اشتراک: '+LB[x.st][1],x.phone,x.note].filter(Boolean).join(' · '),'بستن');
+ if(!navigator.onLine)return toast('برای این کار اینترنت لازم است',1);
+ if(a==='edit')return form(x);
+ if(a==='block')return runOp({path:'user_admin',detail:x.email+(x.blocked?' آزادسازی':' مسدودسازی'),ok:x.blocked?'✓ کاربر آزاد شد':'✓ کاربر مسدود شد',confirm:x.blocked?null:['مسدودسازی کاربر',x.email+' به فضای ابری و پشتیبانی دسترسی نخواهد داشت.','مسدود کن'],exec:()=>put(x,{blocked:!x.blocked,deleted:false})});
+ runOp({path:'user_admin',detail:x.email+' حذف حساب',ok:'✓ داده‌ها حذف شد؛ ورود را از Firebase Authentication هم حذف کنید',confirm:['حذف حساب کاربری','همهٔ داده‌های ابری، گفتگو و اشتراک '+x.email+' برای همیشه حذف می‌شود.','حذف دائمی'],exec:()=>wipe(x)})};
+$('uchips').onclick=e=>{const b=e.target.closest('[data-uf]');if(b){filt=b.dataset.uf;draw()}};
+$('uq').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+$('ucsv').onclick=()=>{const l=shown();if(!l.length)return toast('کاربری برای خروجی نیست');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ _dl('tarazino-users.csv','\ufeff'+[['نام','ایمیل','وضعیت اشتراک','آنلاین','آخرین بازدید','پایان']].concat(l.map(x=>[x.name,x.email,LB[x.st][1],x.on?'بله':'خیر',x.last?new Date(x.last).toISOString():'',x.end?new Date(x.end).toISOString():''])).map(r=>r.map(c).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+$('out').addEventListener('click',()=>{const off=auth.onAuthStateChanged(u=>{if(!u){try{localStorage.removeItem(KEY)}catch(e){}off()}})});
+addEventListener('online',draw);addEventListener('offline',draw);setInterval(draw,60000);
+}
+</script><script>
+/* ===== داشبورد: کاربران، نصب، بازدید، رشد و فعالیت ===== */
+{
+const CK='tzadm_days',N=90;let V={},busy=false,err='';
+try{V=JSON.parse(localStorage.getItem(CK)||'{}')}catch(e){}
+const keys=()=>[...Array(N)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-i);return dayStr(d)});
+const mon=d=>new Date(d).toLocaleDateString('fa-IR-u-ca-persian',{year:'2-digit',month:'short'});
+async function load(){if(busy||!auth.currentUser||!navigator.onLine)return;busy=true;err='';
+ const K=keys(),need=K.filter((d,i)=>i<2||!V[d]);
+ try{for(let i=0;i<need.length;i+=10){await Promise.all(need.slice(i,i+10).map(async d=>{const s=await db.collection('stats').doc(d).collection('devices').get({source:'server'});V[d]=s.docs.map(x=>x.id)}))}
+  V=Object.fromEntries(K.filter(d=>V[d]).map(d=>[d,V[d]]));try{localStorage.setItem(CK,JSON.stringify(V))}catch(e){}}
+ catch(e){err='خواندن بازدیدها کامل نشد.'}busy=false;draw()}
+const bars=(l)=>{const mx=Math.max(1,...l.map(x=>x[1]));return l.map(x=>`<div class="bar"><span>${x[0]}</span><i><u style="width:${x[1]/mx*100}%"></u></i><b>${fa(x[1])}</b></div>`).join('')};
+function draw(){
+ const U=window.__UR?window.__UR():[],now=Date.now(),act=U.filter(x=>x.last&&now-x.last<30*DAY).length,K=keys(),have=K.filter(d=>V[d]);
+ const inst=new Set(have.flatMap(d=>V[d])).size,today=(V[K[0]]||[]).length;
+ const months=new Map();have.forEach(d=>{const m=mon(d+'T12:00'),o=months.get(m)||{v:0,u:new Set()};o.v+=V[d].length;V[d].forEach(id=>o.u.add(id));months.set(m,o)});
+ const ml=[...months].slice(0,3),cur=ml[0]?ml[0][1].v:0,n=v=>have.length?fa(v):'…';
+ $('gk').innerHTML=[['a',fa(U.length),'کل کاربران'],['b',fa(act),'فعال (۳۰ روز)'],['d',fa(U.length-act),'غیرفعال'],['c',n(inst),'نصب (تقریبی)'],['a',n(today),'بازدید امروز'],['c',n(cur),'بازدید این ماه']].map(x=>`<div class="sc ${x[0]}"><b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+ const g=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-30*(5-i));return[mon(d),U.filter(x=>x.made&&x.made<=d.getTime()).length]});
+ $('gg').innerHTML=bars(g);
+ $('gm').innerHTML=ml.length?bars(ml.reverse().map(([m,o])=>[m,o.v])):'<div class="empty">در حال خواندن…</div>';
+ $('gn').textContent=(err?err+' ':'')+'هر دستگاه روزی یک بازدید شمرده می‌شود. «نصب» یعنی دستگاه‌های دیده‌شده در ۹۰ روز اخیر.';
+ $('ga').innerHTML=AUD.length?AUD.slice(0,5).map(x=>`<div class="it"><b>${x.ok?'✓':'✗'} ${esc(x.op)}</b><small style="color:var(--mut)">${fmt(x.at)}${x.detail?' · '+esc(x.detail):''}</small></div>`).join(''):'<div class="empty">فعالیتی ثبت نشده است.</div>';
+}
+auth.onAuthStateChanged(u=>{if(u){draw();load()}});
+$('urf').addEventListener('click',load);addEventListener('online',load);setInterval(draw,4000);setInterval(load,6e5);
+}
+</script><script>
+/* ===== مدیریت محتوا + اشتراک‌ها و پرداخت‌ها ===== */
+{
+PGT.content='مدیریت محتوا';PGT.billing='اشتراک و پرداخت';
+const C={content:[],categories:[],plans:[],payments:[],discounts:[]};let offs=[],eid=null,img='',file=null,pid=null;
+const V=id=>$(id).value.trim(),money=n=>fa(Number(n||0).toLocaleString('en-US'))+' تومان',num=id=>Number(V(id).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[,٬]/g,''));
+const iso=()=>new Date().toISOString(),ref=(c,id)=>id?db.collection(c).doc(id):db.collection(c).doc();
+const inp=(id,ph,extra='type="text"')=>`<input ${extra} id="${id}" placeholder="${ph}">`;
+const sec=(id,html)=>{const s=document.createElement('section');s.className='pg';s.id='pg-'+id;s.innerHTML=html;document.querySelector('main').append(s)};
+const card=(t,h)=>`<div class="card"><h2>${t}</h2>${h}</div>`,gap='style="display:grid;gap:10px"';
+sec('content',card('افزودن و ویرایش محتوا',`<div ${gap}><select id="ck"><option value="post">مطلب</option><option value="page">صفحهٔ برنامه</option></select>${inp('ct','عنوان','type="text" maxlength="100"')}<select id="cc"></select><textarea id="cb" maxlength="20000" placeholder="متن"></textarea>
+<label class="l">تصویر</label><input type="file" id="ci" accept="image/*"><label class="l">فایل پیوست (حداکثر ۳۰۰ کیلوبایت)</label><input type="file" id="cf"><div id="cprev"></div>
+<label class="sw"><input type="checkbox" id="cp"><i></i>منتشر شود</label><div class="acts"><button class="btn" id="csave">ذخیره</button><button class="btn ghost" id="cnew">فرم خالی</button></div></div>`)
++card('مدیریت دسته‌بندی‌ها',`<div class="acts">${inp('gn2','نام دسته','type="text" maxlength="40" style="flex:1"')}<button class="btn" id="gadd">افزودن</button></div><div id="glist"></div>`)
++card('محتوا و صفحات برنامه',`<div class="chips" id="cchips"></div><div id="clist"></div>`));
+sec('billing',card('پلن‌ها و قیمت اشتراک',`<div ${gap}>${inp('pn2','نام پلن','type="text" maxlength="40"')}<select id="pt"><option value="vip">ویژه</option><option value="free">رایگان</option></select>${inp('pp','قیمت (تومان)','type="text" inputmode="numeric"')}${inp('pd','مدت (روز)','type="number" min="1"')}<button class="btn" id="psave">ذخیره پلن</button></div><div id="plist"></div>`)
++card('ثبت پرداخت و تمدید',`<div ${gap}>${inp('be','ایمیل کاربر','type="email" dir="ltr"')}<select id="bp"></select>${inp('bc','کد تخفیف (اختیاری)','type="text" dir="ltr"')}<div class="dg" id="bsum"></div><button class="btn" id="bsave">ثبت و تمدید</button><button class="btn ghost" data-go="subs">لغو و مدیریت اشتراک‌ها</button></div>`)
++card('گزارش درآمد',`<div class="st" id="rk"></div><div id="rm2"></div><button class="btn ghost sm" id="rcsv">خروجی CSV</button>`)
++card('تراکنش‌ها',`${inp('tq','جستجوی ایمیل','type="search"')}<div id="tlist"></div>`)
++card('مدیریت کد تخفیف',`<div ${gap}>${inp('dc','کد (انگلیسی)','type="text" dir="ltr" maxlength="24"')}${inp('dp','درصد تخفیف','type="number" min="1" max="100"')}${inp('dm','سقف تعداد استفاده','type="number" min="1"')}${inp('dx','انقضا','type="date"')}<button class="btn" id="dsave">ذخیره کد</button></div><div id="dlist"></div>`));
+const q=document.querySelector('[data-go=release]').parentElement;
+[['content','مدیریت محتوا'],['billing','اشتراک و پرداخت']].forEach(([p,n])=>{const b=document.createElement('button');b.className='btn ghost gcms';b.dataset.go=p;b.textContent=n;q.append(b)});
+document.head.insertAdjacentHTML('beforeend','<style>body[data-role=support] .gcms{display:none}</style>');
+
+const empty='<div class="empty">موردی نیست</div>';
+const row=(id,title,sub,btns)=>`<div class="it" data-id="${esc(id)}"><b>${title}</b><small style="color:var(--mut)">${sub}</small><div class="sa">${btns.map(b=>`<button type="button" data-a="${b[0]}">${b[1]}</button>`).join('')}</div></div>`;
+let kind='all';
+const opts=(el,html)=>{const v=el.value;el.innerHTML=html;if([...el.options].some(o=>o.value===v))el.value=v};
+function price(){const p=C.plans.find(x=>x.id===$('bp').value),code=V('bc').toUpperCase(),d=C.discounts.find(x=>x.id===code);
+ let err='';if(code&&(!d||!d.active||(d.expires&&d.expires<dayStr(new Date()))||(d.max&&(d.used||0)>=d.max)))err='کد تخفیف معتبر نیست';
+ const amount=p?Math.round(p.price*(1-(code&&!err?d.percent:0)/100)):0;$('bsum').textContent=!p?'ابتدا یک پلن بسازید':err||'مبلغ: '+money(amount)+' · '+fa(p.days)+' روز';return{p,d:code&&!err?d:null,amount,err}}
+function draw(){
+ opts($('cc'),'<option value="">بدون دسته</option>'+C.categories.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join(''));
+ $('glist').innerHTML=C.categories.map(g=>row(g.id,esc(g.name),fa(C.content.filter(x=>x.cat===g.id).length)+' محتوا',[['gedit','تغییر نام'],['gdel','حذف']])).join('')||empty;
+ $('cchips').innerHTML=[['all','همه'],['post','مطالب'],['page','صفحات برنامه']].map(k=>`<button type="button" class="chip ${kind===k[0]?'on':''}" data-k="${k[0]}">${k[1]}</button>`).join('');
+ $('clist').innerHTML=C.content.filter(x=>kind==='all'||x.kind===kind).map(x=>row(x.id,esc(x.title),(x.kind==='page'?'صفحه':'مطلب')+' · '+(x.published?'منتشر شده':'پیش‌نویس')+' · '+fmt(x.updatedAt),[['cedit','ویرایش'],['cpub',x.published?'لغو انتشار':'انتشار'],['cdel','حذف']])).join('')||empty;
+ opts($('bp'),C.plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} (${money(p.price)})</option>`).join(''));price();
+ $('plist').innerHTML=C.plans.map(p=>row(p.id,esc(p.name),(p.type==='free'?'رایگان':'ویژه')+' · '+money(p.price)+' · '+fa(p.days)+' روز',[['pedit','ویرایش'],['pdel','حذف']])).join('')||empty;
+ $('dlist').innerHTML=C.discounts.map(d=>row(d.id,esc(d.id),fa(d.percent)+'٪ · استفاده '+fa(d.used||0)+(d.max?' از '+fa(d.max):'')+(d.expires?' · تا '+esc(d.expires):'')+(d.active?'':' · غیرفعال'),[['dtog',d.active?'غیرفعال':'فعال'],['ddel','حذف']])).join('')||empty;
+ const P=[...C.payments].sort((a,b)=>b.at.localeCompare(a.at)),ok=P.filter(x=>!x.void),sum=l=>l.reduce((a,x)=>a+x.amount,0),mk=d=>new Date(d).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'long'});
+ const M=new Map();ok.forEach(x=>M.set(mk(x.at),(M.get(mk(x.at))||0)+x.amount));
+ $('rk').innerHTML=[['a',money(sum(ok)),'درآمد کل'],['b',money(M.get(mk(Date.now()))),'این ماه'],['c',fa(ok.length),'تراکنش موفق']].map(x=>`<div class="sc ${x[0]}"><b style="font-size:17px">${x[1]}</b><span>${x[2]}</span></div>`).join('');
+ $('rm2').innerHTML=[...M].slice(0,12).map(([m,v])=>`<div class="it"><b>${m}</b><span>${money(v)}</span></div>`).join('');
+ const t=V('tq').toLowerCase();
+ $('tlist').innerHTML=P.filter(x=>x.email.includes(t)).slice(0,100).map(x=>row(x.id,esc(x.email)+' · '+money(x.amount),fmt(x.at)+' · '+esc(x.plan)+(x.code?' · کد '+esc(x.code):'')+(x.void?' · باطل‌شده':''),x.void?[]:[['tvoid','ابطال']])).join('')||empty;
+}
+const read=(f)=>new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});
+const prev=()=>{$('cprev').innerHTML=(img?`<img src="${esc(img)}" style="max-width:100%;border-radius:12px"><button type="button" class="btn ghost sm" id="cxi">حذف تصویر</button>`:'')+(file?`<div>📎 ${esc(file.name)} <button type="button" class="btn ghost sm" id="cxf">حذف فایل</button></div>`:'')};
+$('cprev').onclick=e=>{if(e.target.id==='cxi'){img='';$('ci').value=''}else if(e.target.id==='cxf'){file=null;$('cf').value=''}else return;prev()};
+$('ci').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const i=new Image();i.src=await read(f);await i.decode();const k=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);const out=c.toDataURL('image/jpeg',.72);if(out.length>45e4)return toast('تصویر خیلی بزرگ است',1);img=out;prev()}catch(_){toast('تصویر خوانده نشد',1)}};
+$('cf').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>3e5){e.target.value='';return toast('فایل بیشتر از ۳۰۰ کیلوبایت است',1)}file={name:f.name,data:await read(f)};prev()};
+const blank=()=>{eid=null;img='';file=null;['ct','cb','ci','cf'].forEach(i=>$(i).value='');$('cp').checked=false;prev()};
+$('cnew').onclick=blank;
+const op=(path,detail,exec,confirm)=>runOp({path,detail,exec,confirm,ok:'✓ انجام شد'});
+$('csave').onclick=async()=>{const d={kind:V('ck'),title:V('ct'),cat:V('cc'),body:V('cb'),image:img,file:file,published:$('cp').checked,updatedAt:iso()};if(!d.title)return toast('عنوان لازم است',1);
+ if(new Blob([JSON.stringify(d)]).size>9e5)return toast('حجم محتوا زیاد است',1);if(await op('content',d.title,()=>ref('content',eid).set(d))!==false)blank()};
+$('gadd').onclick=()=>{const name=V('gn2');if(name)op('categories',name,async()=>{await ref('categories').set({name});$('gn2').value=''})};
+$('psave').onclick=()=>{const d={name:V('pn2'),type:V('pt'),price:V('pt')==='free'?0:num('pp'),days:Number(V('pd'))};if(!d.name||!(d.days>0)||!(d.price>=0))return toast('نام، قیمت و مدت را درست وارد کنید',1);op('plans',d.name,async()=>{await ref('plans',pid).set(d);pid=null;['pn2','pp','pd'].forEach(i=>$(i).value='')})};
+$('dsave').onclick=()=>{const id=V('dc').toUpperCase(),percent=Number(V('dp'));if(!/^[A-Z0-9_-]{3,24}$/.test(id)||!(percent>0&&percent<=100))return toast('کد یا درصد درست نیست',1);op('discounts',id,()=>ref('discounts',id).set({percent,max:Number(V('dm'))||0,expires:V('dx'),active:true},{merge:true}))};
+$('bp').onchange=price;$('bc').oninput=price;$('tq').oninput=draw;
+$('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=price();if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);if(!p||err)return toast(err||'پلن را انتخاب کنید',1);
+ const btn=$('bsave');btn.disabled=true;
+ await op('payments',email+' '+p.name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():{},now=Date.now(),end=new Date(Math.max(now,Date.parse(x.endAt)||0)+p.days*DAY).toISOString(),b=db.batch();
+  b.set(ref('subscriptions',email),{email,plan:p.name,startAt:x.startAt||iso(),endAt:end,status:'active',note:x.note||'',updatedAt:iso(),updatedBy:myMail(),history:hist(x,'پرداخت '+p.name,end)});
+  b.set(ref('payments'),{email,plan:p.name,amount,code:d?d.id:'',at:iso(),by:myMail(),void:false});
+  if(d)b.update(ref('discounts',d.id),{used:firebase.firestore.FieldValue.increment(1)});await b.commit();$('be').value=$('bc').value=''},['ثبت پرداخت',email+' · '+p.name+' · '+money(amount),'ثبت']);
+ btn.disabled=false};
+function ren(g){const n=prompt('نام جدید دسته',g.name);if(n&&n.trim())op('categories',n.trim(),()=>ref('categories',g.id).set({name:n.trim().slice(0,40)}))}
+$('pg-content').onclick=$('pg-billing').onclick=e=>{const k=e.target.closest('[data-k]');if(k){kind=k.dataset.k;return draw()}
+ const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,a=b.dataset.a,col={g:'categories',c:'content',p:'plans',d:'discounts',t:'payments'}[a[0]],x=C[col].find(y=>y.id===id);if(!x)return;
+ if(a==='gedit')return ren(x);
+ if(a.endsWith('del'))return op(col,id+' حذف',()=>ref(col,id).delete(),['حذف',(x.title||x.name||id)+' برای همیشه حذف می‌شود.','حذف']);
+ if(a==='cpub')return op(col,x.title,()=>ref(col,id).update({published:!x.published,updatedAt:iso()}));
+ if(a==='dtog')return op(col,id,()=>ref(col,id).update({active:!x.active}));
+ if(a==='tvoid')return op(col,x.email+' ابطال',()=>ref(col,id).update({void:true}),['ابطال تراکنش','از درآمد کم می‌شود. اشتراک را باید جداگانه لغو کنید.','ابطال']);
+ if(a==='pedit'){pid=id;$('pn2').value=x.name;$('pt').value=x.type;$('pp').value=x.price;$('pd').value=x.days}
+ if(a==='cedit'){eid=id;$('ck').value=x.kind;$('ct').value=x.title;$('cc').value=x.cat||'';$('cb').value=x.body||'';img=x.image||'';file=x.file||null;$('cp').checked=!!x.published;prev()}
+ scrollTo(0,0)};
+$('rcsv').onclick=()=>{if(!C.payments.length)return toast('تراکنشی نیست');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ _dl('tarazino-payments.csv','\ufeff'+[['ایمیل','پلن','مبلغ','کد','تاریخ','باطل']].concat(C.payments.map(x=>[x.email,x.plan,x.amount,x.code,x.at,x.void?'بله':''])).map(r=>r.map(c).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
+auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];Object.keys(C).forEach(k=>C[k]=[]);if(!u)return;let warned=false;
+ Object.keys(C).forEach(k=>offs.push(db.collection(k).limit(1000).onSnapshot(s=>{C[k]=s.docs.map(d=>({id:d.id,...d.data()}));draw()},()=>{if(!warned){warned=true;$('clist').innerHTML='<div class="empty">دسترسی ندارید یا قوانین جدید Publish نشده است.</div>'}})))});
+}
 </script></body></html>
