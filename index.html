@@ -26,7 +26,7 @@ nav.nv{position:fixed;z-index:30;display:flex;background:var(--card);border-top:
 nav.nv button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:14px;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;transition:.2s}
 nav.nv button.on{color:var(--navy);background:linear-gradient(180deg,#fff4d9,#ffe9b8)}[data-theme=dark] nav.nv button.on{color:var(--gold);background:#1a2c57}
 main{max-width:920px;margin:0 auto;padding:16px 14px calc(100px + env(safe-area-inset-bottom,0));display:grid;gap:14px}
-@media(min-width:900px){nav.nv{top:64px;bottom:0;right:0;left:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-left:1px solid var(--line);padding:16px 12px;box-shadow:none}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){nav.nv{top:64px;bottom:0;right:0;left:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:6px;border-top:0;border-left:1px solid var(--line);padding:16px 12px;box-shadow:none}
  nav.nv button{flex:none;flex-direction:row;gap:10px;font-size:13.5px;padding:11px 14px}main{margin:0 220px 0 auto;max-width:980px;padding-bottom:40px}}
 .pg{display:none;gap:14px}.pg.on{display:grid;animation:fi .3s}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--sh)}
@@ -102,7 +102,8 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
 .bd.act{background:#1f8f4e22;color:#1f8f4e}.bd.soon{background:#e8b45533;color:#a8741b}.bd.exp{background:#d6303a22;color:#d6303a}.bd.susp{background:#6b779622;color:var(--mut)}
 .sa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sa button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}.sa button.dg{color:#d6303a}
 .fr{display:grid;gap:8px;margin:8px 0}@media(min-width:700px){.fr{grid-template-columns:2fr 1fr 1fr}}
-</style></head><body>
+</style><style>html,body{max-width:100%;overflow-x:hidden}main,main>*,.pg,.card{min-width:0;max-width:100%}.it{overflow-wrap:anywhere}@media(pointer:coarse){main{width:100%;box-sizing:border-box}}</style>
+</head><body>
 
 <section id="vLogin"><div class="lg">
  <div class="brand"><div class="lgo"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><div><h1>Tarazino Admin</h1><small>ورود مدیر</small></div></div>
@@ -732,5 +733,4 @@ $('dsave').onclick=()=>{const id=V('dc').toUpperCase(),percent=Number(V('dp'));i
 $('bp').onchange=price;$('bc').oninput=price;$('tq').oninput=draw;
 $('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=price();if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);if(!p||err)return toast(err||'پلن را انتخاب کنید',1);
  const btn=$('bsave');btn.disabled=true;
- await op('payments',email+' '+p.name,async()=>{const s=await ref('subscriptions',email).get(),x=s.exists?s.data():{},now=Date.now(),end=new Date(Math.max(now,Date.parse(x.endAt)||0)+p.days*DAY).toISOString(),b=db.batch();
-  b.set(ref('subscriptions',email),{email,plan:p.name,startA
+ await op('payments',email+' '+p.name,async()=>{c
