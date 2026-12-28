@@ -325,6 +325,13 @@ function fillForm(d,edit){reset();editId=edit?d.id:null;document.querySelector(`
  if(edit){$('pa').value=loc(d.publishAt);$('ex').value=d.expires?loc(d.expires).slice(0,10):''}
  if(edit){$('editbar').classList.remove('hide');H('h-c','edit','ویرایش پیام');$('send').innerHTML=ic('edit')+'ذخیره تغییرات'}pv();go('compose')}
 $('canc').onclick=reset;
+/* نوتیفیکیشن گوشی برای پیام تازه (سرویس Cloudflare) */
+const PUSH_URL='https://tarazino-push.shiyar-official3.workers.dev';
+async function pushAll(title,body){
+ try{const r=await fetch(PUSH_URL,{method:'POST',headers:{Authorization:'Bearer '+await auth.currentUser.getIdToken(),'Content-Type':'application/json'},body:JSON.stringify({title,body})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);toast('✓ پیام و نوتیفیکیشن ارسال شد')}
+ catch(e){await ask('نوتیفیکیشن ارسال نشد','پیام در برنامه ثبت شد، ولی نوتیفیکیشن خطا داد: '+e.message,'باشه')}
+}
 $('send').onclick=async()=>{const x=cur(),m=$('smsg');m.className='msg';
  if(!x.title||!x.body){m.textContent='عنوان و متن پیام را بنویسید.';m.className='msg err';return}
  if($('lu').value.trim()&&!x.link){m.textContent='آدرس لینک باید با https:// شروع شود.';m.className='msg err';return}
@@ -332,7 +339,7 @@ $('send').onclick=async()=>{const x=cur(),m=$('smsg');m.className='msg';
  const F=firebase.firestore.FieldValue,pa=$('pa').value?new Date($('pa').value).toISOString():null,ex=$('ex').value?new Date($('ex').value+'T23:59:59').toISOString():null;
  $('send').disabled=true;
  try{if(editId){const u={type:x.type,title:x.title,body:x.body,pinned:x.pinned,link:x.link||F.delete(),linkText:x.link?x.linkText:F.delete(),publishAt:pa||F.delete(),expires:ex||F.delete()};if(pa)u.date=pa;await col.doc(editId).update(u);toast('✓ تغییرات ذخیره شد')}
-  else{const d={...x,date:pa||new Date().toISOString(),active:true};if(!x.link){delete d.link;delete d.linkText}if(pa)d.publishAt=pa;if(ex)d.expires=ex;await col.add(d);toast(pa?'✓ پیام زمان‌بندی شد':'✓ پیام برای کاربران ارسال شد')}
+  else{const d={...x,date:pa||new Date().toISOString(),active:true};if(!x.link){delete d.link;delete d.linkText}if(pa)d.publishAt=pa;if(ex)d.expires=ex;await col.add(d);if(pa)toast('✓ پیام زمان‌بندی شد (بدون نوتیفیکیشن)');else await pushAll(d.title,d.body)}
   reset();go('list')}catch(e){m.textContent=e.code==='permission-denied'?'دسترسی نوشتن ندارید.':e.message;m.className='msg err'}
  $('send').disabled=false};
 /* ---- پروفایل ---- */
@@ -729,8 +736,4 @@ async function manage(a,em,pl,dd){const email=String(em??V('me')).toLowerCase(),
   else if(a==='block'){status=status==='suspended'?'active':'suspended';act=status==='active'?'رفع مسدودی':'مسدودی'}
   else{plan=a==='free'?(p&&p.type==='free'?p.name:'رایگان'):p.name;status='active';if(a!=='renew')start=iso();end=new Date((a==='renew'?Math.max(now,Date.parse(o.endAt)||0):now)+days*DAY).toISOString()}
   await ref('subscriptions',email).set({email,plan,startAt:start,endAt:end,status,note:o.note||'',updatedAt:iso(),updatedBy:myMail(),history:hist(x,act,end)})},[name,email,'تأیید'])}
-$('dsave').onclick=()=>{const id=V('dc').toUpperCase(),percent=Number(V('dp'));if(!/^[A-Z0-9_-]{3,24}$/.test(id)||!(percent>0&&percent<=100))return toast('کد یا درصد درست نیست',1);op('discounts',id,()=>ref('discounts',id).set({percent,max:Number(V('dm'))||0,expires:V('dx'),active:true},{merge:true}))};
-$('bp').onchange=price;$('bc').oninput=price;$('tq').oninput=draw;
-$('bsave').onclick=async()=>{const email=V('be').toLowerCase(),{p,d,amount,err}=price();if(!/^\S+@\S+\.\S+$/.test(email)||email.includes('/'))return toast('ایمیل درست نیست',1);if(!p||err)return toast(err||'پلن را انتخاب کنید',1);
- const btn=$('bsave');btn.disabled=true;
- await op('payments',email+' '+p.name,async()=>{c
+$('dsave').onclick=()=>{const id=V('dc').toUpperCase(),percent=Number(V('dp')
