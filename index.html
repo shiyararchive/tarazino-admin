@@ -94,7 +94,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);outline-of
 .pwr{position:relative}.pwr input{padding-left:46px}.pwr button{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer;opacity:.75}
 .lfoot{margin-top:14px;text-align:center;color:var(--mut);font-size:11.5px}
 /* ---- نقش‌ها، اشتراک‌ها و مدیران ---- */
-body:not([data-role=owner]) #gadm{display:none}body[data-role=support] #gdash{display:none}
+body:not([data-role=owner]) #gadm{display:none}body[data-role=support] #gdash{display:none}body[data-role=support] [data-go=security],body:not([data-role=owner]) [data-go=sessions]{display:none!important}body:not([data-role=owner]) #pg-sessions{display:none!important}
 body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):not([data-go=home]){display:none}
 .kp4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}@media(min-width:700px){.kp4{grid-template-columns:repeat(4,1fr)}}
 .kp4>div{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center}.kp4 b{display:block;font:800 22px Inter,Vazirmatn}.kp4 span{font-size:12px;color:var(--mut)}
@@ -103,6 +103,89 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
 .sa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sa button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:10px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}.sa button.dg{color:#d6303a}
 .fr{display:grid;gap:8px;margin:8px 0}@media(min-width:700px){.fr{grid-template-columns:2fr 1fr 1fr}}
 </style><style>html,body{max-width:100%;overflow-x:hidden}main,main>*,.pg,.card{min-width:0;max-width:100%}.it{overflow-wrap:anywhere}@media(pointer:coarse){main{width:100%;box-sizing:border-box}}</style>
+
+<style>
+/* Tarazino Admin — visual refinement layer (layout and behavior preserved) */
+:root{
+ --navy:#101d3b;--navy2:#1b315d;--gold:#d8aa55;--gold2:#b98735;
+ --bg:#f3f5f9;--card:#fff;--tx:#17233d;--mut:#77839a;--line:#e4e8f0;--in:#f8f9fc;
+ --sh:0 8px 26px rgba(20,35,65,.055)
+}
+[data-theme=dark]{
+ --bg:#0a1223;--card:#111e35;--tx:#edf2fb;--mut:#9aa8bf;--line:#253550;--in:#0d192d;
+ --sh:0 10px 28px rgba(0,0,0,.2)
+}
+body{letter-spacing:-.12px;background:var(--bg)}
+header.top{background:linear-gradient(115deg,#172746 0%,#233d68 55%,#172746 100%);padding-inline:clamp(16px,3vw,30px);box-shadow:0 5px 20px #101d3b24}
+header.top h1{font-size:18px;letter-spacing:.1px}
+header.top h1 small{font-size:10px;letter-spacing:.15px;color:#d5deed;opacity:.85}
+.ib{border-radius:13px;background:#ffffff12;border-color:#ffffff30;transition:.2s}
+.ib:active{transform:scale(.94);background:#ffffff25}
+.av{background:linear-gradient(145deg,#f3d18c,#c18c39);box-shadow:0 3px 10px #0002}
+main{max-width:1120px;padding:22px 18px calc(110px + env(safe-area-inset-bottom,0));gap:18px}
+.pg{gap:18px}
+.card{border-radius:20px;padding:clamp(16px,2.2vw,24px);box-shadow:var(--sh);border-color:var(--line);transition:border-color .2s,box-shadow .2s}
+.card h2{font-size:16px;letter-spacing:-.25px;margin-bottom:15px;gap:10px}
+.card h2 svg{color:var(--gold2);width:21px;height:21px}
+.sub{line-height:1.9;color:var(--mut);font-size:12.5px}
+nav.nv{background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-color:var(--line);box-shadow:0 -6px 24px #101d3b0d}
+nav.nv button{font-size:11.5px;min-height:49px;transition:background .2s,color .2s,transform .2s}
+nav.nv button.on{background:linear-gradient(135deg,#f8efd9,#f2dfb8);color:#243653;box-shadow:inset 0 0 0 1px #dfc58f}
+[data-theme=dark] nav.nv button.on{background:#263653;color:#f0c879;box-shadow:inset 0 0 0 1px #4c5b73}
+.btn{border-radius:13px;background:linear-gradient(135deg,#294775,#172b4e);color:#f3d18c;box-shadow:0 5px 13px #172b4e22;min-height:42px}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--tx)}
+.btn.red{background:#fff1f1;color:#ad303b;border-color:#f0d0d2}
+.btn.sm{min-height:34px}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=date],input[type=datetime-local],input[type=search],textarea,select{
+ border-radius:12px;background:var(--in);border:1px solid var(--line);padding:12px 14px;min-height:44px
+}
+textarea{min-height:116px}
+input:focus,textarea:focus,select:focus{border-color:var(--gold2);box-shadow:0 0 0 3px #d8aa5524}
+label.l{font-size:12.5px;color:var(--tx);margin-top:14px}
+.seg{gap:7px}
+.seg label{border-radius:11px;padding:8px 13px;font-size:12.5px}
+.seg input:checked+label{background:#20385f;border-color:#20385f;color:#f3d18c}
+.nt{border-radius:14px;background:var(--in);padding:14px 16px}
+.dg{border-radius:13px;background:var(--in);border-color:var(--line);padding:14px}
+.st{gap:12px}
+.sc{border-radius:17px;padding:17px 15px;min-height:94px;box-shadow:0 7px 18px #172b4e18}
+.sc b{font-size:27px;margin-bottom:5px}
+.sc.a{background:linear-gradient(140deg,#315c9b,#172e55)}
+.sc.b{background:linear-gradient(140deg,#23966a,#146044)}
+.sc.c{background:linear-gradient(140deg,#6676b9,#3d4d85)}
+.sc.d{background:linear-gradient(140deg,#c99a4e,#92672c)}
+.kp4>div{border-radius:14px;padding:13px;background:var(--in);border-color:var(--line)}
+.kp4 b{font-size:23px;color:var(--tx)}
+.it{padding:14px 2px;gap:10px}
+.chips{gap:7px;margin:12px 0}
+.chip{border-radius:11px;padding:7px 13px;background:var(--in);border-color:var(--line)}
+.chip.on{background:#20385f;border-color:#20385f;color:#f3d18c}
+.empty{padding:30px 16px;border:1px dashed var(--line);border-radius:14px;background:var(--in);margin-top:10px}
+#vLogin{background:radial-gradient(ellipse at 50% 0,#294775 0%,#172b4e 48%,#0b1429 100%)}
+.lg{max-width:420px;border:1px solid #ffffff22;border-radius:24px;padding:30px 26px;box-shadow:0 28px 80px #0005}
+.lg .lgo{border-radius:15px;background:linear-gradient(145deg,#294775,#142746);color:#f0ca7d;border:1px solid #ffffff22}
+.lg h1{font-size:21px}
+#md .bx{border:1px solid var(--line);box-shadow:0 24px 70px #0004}
+#tt div{border:1px solid #ffffff20;border-radius:13px}
+@media(min-width:900px) and (hover:hover) and (pointer:fine){
+ nav.nv{width:232px;top:68px;padding:22px 14px;background:var(--card);border-left:1px solid var(--line)}
+ nav.nv button{min-height:46px;border-radius:12px;padding:11px 14px}
+ main{margin:0 252px 0 auto;max-width:1120px;padding:24px 24px 44px}
+}
+@media(max-width:560px){
+ main{padding:14px 12px calc(104px + env(safe-area-inset-bottom,0));gap:14px}
+ .pg{gap:14px}.card{padding:15px;border-radius:17px}
+ .sc{padding:13px;min-height:86px}.sc b{font-size:24px}
+ nav.nv button{font-size:10.5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .card{animation:cardIn .28s ease both}
+ @keyframes cardIn{from{opacity:.82;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+</style>
+
 </head><body>
 
 <section id="vLogin"><div class="lg">
@@ -174,7 +257,7 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
     <label class="l">تکرار رمز جدید</label><input type="password" id="np2" dir="ltr" autocomplete="new-password">
     <div class="msg" id="pmsg"></div>
     <div class="acts"><button class="btn" id="chp">تغییر رمز</button><button class="btn ghost" id="rst">ارسال ایمیل بازیابی</button></div></div>
-   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" data-go="subs">اشتراک‌ها</button><button class="btn ghost" data-go="admins" id="gadm">مدیران</button><button class="btn ghost" data-go="audit">گزارش فعالیت مدیر</button><label class="btn ghost" for="rstf" style="cursor:pointer">بازیابی از پشتیبان</label><input type="file" id="rstf" accept="application/json,.json" hidden><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
+   <div class="card"><h2 id="h-s"></h2><div class="acts"><button class="btn ghost" data-go="subs">اشتراک‌ها</button><button class="btn ghost" data-go="admins" id="gadm">مدیران</button><button class="btn ghost" data-go="audit">گزارش فعالیت مدیر</button><button class="btn ghost" data-go="security">مرکز امنیت و سلامت</button><label class="btn ghost" for="rstf" style="cursor:pointer">بازیابی از پشتیبان</label><input type="file" id="rstf" accept="application/json,.json" hidden><button class="btn ghost" id="bk">پشتیبان کامل (JSON)</button><button class="btn ghost" id="th2"></button><button class="btn red" id="out"></button></div></div>
   </section>
    <section class="pg" id="pg-release">
    <div class="card"><h2 id="h-r"></h2><p class="sub">با ذخیره، همهٔ کاربران در اولین باز کردن برنامه (حداکثر ۵ دقیقه) تغییر را می‌بینند. نیازی به ساخت نسخه جدید نیست.</p>
@@ -232,6 +315,53 @@ body[data-role=support] #nv [data-go]:not([data-go=chat]):not([data-go=inbox]):n
    <div class="card"><div id="adl"><div class="empty">در حال بارگذاری…</div></div></div>
   </section>
 
+
+  <section class="pg" id="pg-security">
+   <div class="card">
+    <h2>مرکز امنیت و سلامت پنل</h2>
+    <p class="sub">بررسی وضعیت فعلی نشست مدیر، ارتباط و امکانات مرورگر؛ این بخش هیچ تنظیمی را در سرور تغییر نمی‌دهد.</p>
+    <div class="st" id="secstats"></div>
+    <div id="secchecks" style="margin-top:14px"></div>
+    <div class="acts" style="margin-top:14px">
+     <button class="btn" id="secrefresh">بررسی دوباره</button>
+     <button class="btn ghost" id="seccopy">کپی گزارش فنی</button>
+    </div>
+    <div class="msg" id="secmsg"></div>
+   </div>
+   <div class="card">
+    <h2>چک‌لیست امنیت مدیریتی</h2>
+    <div class="it"><b>۱. حساب مدیر</b><small>برای هر مدیر حساب جداگانه بسازید؛ رمز مشترک استفاده نکنید و دسترسی افراد غیرضروری را غیرفعال کنید.</small></div>
+    <div class="it"><b>۲. دسترسی Firebase</b><small>قوانین Firestore و Storage باید فقط نقش‌های مجاز را بپذیرند. مخفی کردن دکمه‌ها در رابط کاربری جایگزین قوانین سرور نیست.</small></div>
+    <div class="it"><b>۳. کلیدها و اسرار</b><small>کلید خصوصی سرویس، توکن‌ها و رمزها نباید داخل فایل HTML، کد عمومی یا گزارش خطا قرار بگیرند.</small></div>
+    <div class="it"><b>۴. پشتیبان‌گیری</b><small>پشتیبان را به‌صورت دوره‌ای دانلود و در محل امن جدا از حساب مدیر نگهداری کنید؛ بازیابی را با نسخه آزمایشی بررسی کنید.</small></div>
+    <div class="it"><b>۵. گزارش فعالیت</b><small>گزارش عملیات مدیر را مرتب بررسی کنید. گزارش سمت مرورگر به‌تنهایی جای ثبت رویداد قابل اعتماد سمت سرور را نمی‌گیرد.</small></div>
+    <div class="it"><b>۶. انتشار و تغییرات</b><small>پیش از انتشار، نسخه پشتیبان تهیه کنید و تغییرات امنیتی یا قوانین Firebase را جداگانه آزمایش کنید.</small></div>
+   </div>
+   <div class="card">
+    <h2>مهم درباره این بررسی</h2>
+    <p class="sub" style="margin:0">این ابزار فقط وضعیت قابل مشاهده از همین مرورگر را می‌سنجد. حمله‌پذیری قواعد Firebase، امنیت Cloudflare Worker، صحت ارسال اعلان، و نبودن اسرار در تمام فایل‌های پروژه نیازمند بازبینی جداگانه کد و تنظیمات سرور است.</p>
+   </div>
+  </section>
+
+  <section class="pg" id="pg-sessions">
+   <div class="card">
+    <h2>نشست‌های فعال مدیران</h2>
+    <p class="sub">نشست‌های ثبت‌شده در Firebase؛ بستن نشست باعث خروج آن دستگاه در بررسی بعدی می‌شود.</p>
+    <div class="st" id="sessstats"></div>
+    <div class="acts" style="margin:12px 0"><button class="btn" id="sessrefresh">بازخوانی</button><button class="btn ghost" id="sesscsv">خروجی CSV</button></div>
+    <div id="sesslist"><div class="empty">در انتظار دریافت نشست‌ها…</div></div>
+    <div class="msg" id="sessmsg"></div>
+   </div>
+   <div class="card">
+    <h2>هشدارهای ورود</h2>
+    <p class="sub">ورود جدید از مرورگری که قبلاً ثبت نشده باشد در این فهرست مشخص می‌شود. تشخیص IP و مکان فقط با سرویس سمت سرور ممکن است.</p>
+    <div id="sessalerts"><div class="empty">هنوز هشداری ثبت نشده است.</div></div>
+   </div>
+   <div class="card">
+    <h2>محدودیت امنیتی</h2>
+    <p class="sub">برای فعال شدن این قابلیت، قوانین Firestore باید دسترسی خواندن و نوشتن مجموعه admin_sessions را فقط به مدیران مجاز بدهد. این بخش جایگزین ابطال توکن Firebase توسط سرور نیست؛ نشست‌های بسته‌شده با پرچم لغو، در سمت مرورگر خارج می‌شوند.</p>
+   </div>
+  </section>
  </main>
 </div>
 <div id="md" class="hide"></div><div id="tt"></div>
@@ -513,7 +643,7 @@ $('acsv').onclick=()=>{if(!AUD.length)return toast('گزارشی برای خرو
  _dl('tarazino-audit-'+new Date().toISOString().slice(0,10)+'.csv','\ufeff'+[['زمان','مدیر','عملیات','جزئیات','مسیر','نتیجه','خطا']].concat(AUD.map(x=>[x.at,x.admin,x.op,x.detail,x.path,x.ok?'موفق':'ناموفق',x.err||''])).map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');toast('خروجی ساخته شد')};
 
 /* ===== نقش‌ها: ورود فقط برای مدیران ===== */
-window.PGT={users:'مدیریت کاربران',audit:'گزارش فعالیت',subs:'اشتراک‌ها',admins:'مدیران'};
+window.PGT={users:'مدیریت کاربران',audit:'گزارش فعالیت',subs:'اشتراک‌ها',admins:'مدیران',security:'امنیت و سلامت پنل',sessions:'نشست‌های مدیران'};
 const isOwner=()=>ROLE==='owner';
 auth.onAuthStateChanged(async u=>{ROLE=null;document.body.dataset.role='';if(!u)return;
  const e=String(u.email||'').toLowerCase();
@@ -521,6 +651,83 @@ auth.onAuthStateChanged(async u=>{ROLE=null;document.body.dataset.role='';if(!u)
  else{try{const d=await db.collection('admin_users').doc(e).get();if(d.exists&&d.data().active===true)ROLE=d.data().role==='support'?'support':'admin'}catch(_){}}
  if(!ROLE){toast('این حساب دسترسی مدیریتی ندارد.',1);await auth.signOut();return}
  document.body.dataset.role=ROLE;if(ROLE==='support')go('chat')});
+
+
+/* ===== نشست‌های مدیر و هشدار ورود (نیازمند قواعد Firestore) ===== */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const coll=()=>db.collection('admin_sessions');
+ const sidKey='tz_admin_session_id';
+ let sid=null,sessionTimer=null,watchStop=null,sessionRows=[],alertRows=[];
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const now=()=>new Date().toISOString();
+ const isOwner=()=>document.body.dataset.role==='owner';
+ const current=()=>auth.currentUser;
+ function getSid(){
+  try{let x=sessionStorage.getItem(sidKey);if(!x){x=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);sessionStorage.setItem(sidKey,x)}return x}catch(_){return 'tab-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
+ }
+ async function beat(){
+  const u=current();if(!u||!document.body.dataset.role)return;
+  try{
+   const r=coll().doc(sid);
+   const d={uid:u.uid,email:String(u.email||'').toLowerCase(),role:document.body.dataset.role,sessionId:sid,
+    userAgent:navigator.userAgent.slice(0,240),platform:(navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||'نامشخص',
+    startedAt:window.__tzSessionStarted||now(),lastSeen:now(),revoked:false,online:!!navigator.onLine};
+   const old=await r.get();
+   if(old.exists&&old.data().revoked){await auth.signOut();return}
+   await r.set(d,{merge:true});
+  }catch(e){if($('sessmsg'))$('sessmsg').textContent='ثبت نشست ممکن نشد؛ قوانین Firestore را بررسی کنید ('+(e.code||'خطا')+').' }
+ }
+ function render(){
+  const live=sessionRows.filter(x=>!x.revoked&&Date.now()-Date.parse(x.lastSeen||0)<120000);
+  if($('sessstats'))$('sessstats').innerHTML=`<div class="sc a"><b>${live.length}</b><span>فعال در ۲ دقیقه اخیر</span></div><div class="sc c"><b>${sessionRows.length}</b><span>کل نشست‌های ثبت‌شده</span></div>`;
+  if($('sesslist'))$('sesslist').innerHTML=sessionRows.length?sessionRows.sort((a,b)=>String(b.lastSeen).localeCompare(String(a.lastSeen))).map(x=>{
+   const active=!x.revoked&&Date.now()-Date.parse(x.lastSeen||0)<120000,own=x.sessionId===sid;
+   return `<div class="it"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${safe(x.email||'بدون ایمیل')}</b><span class="bd ${x.revoked?'exp':active?'act':'susp'}">${x.revoked?'لغوشده':active?'فعال':'قدیمی'}</span></div><small style="color:var(--mut)">نقش: ${safe(x.role||'—')} · آخرین فعالیت: ${safe(x.lastSeen||'—')}</small><small style="color:var(--mut);display:block">دستگاه: ${safe(x.platform||'نامشخص')} · ${own?'این نشست':''}</small>${!x.revoked&&!own?`<div class="sa"><button class="dg" data-revoke="${safe(x.sessionId)}">بستن این نشست</button></div>`:''}</div>`
+  }).join(''):'<div class="empty">نشستی ثبت نشده است.</div>';
+  if($('sessalerts'))$('sessalerts').innerHTML=alertRows.length?alertRows.slice(0,25).map(x=>`<div class="it"><b>ورود از مرورگر جدید</b><small style="color:var(--mut);display:block">${safe(x.email)} · ${safe(x.at)} · ${safe(x.platform||'')}</small></div>`).join(''):'<div class="empty">هشداری ثبت نشده است.</div>';
+ }
+ async function load(){
+  if(!isOwner())return;
+  try{
+   const snap=await coll().orderBy('lastSeen','desc').limit(100).get();
+   sessionRows=snap.docs.map(d=>({id:d.id,...d.data()}));render();
+  }catch(e){$('sessmsg').textContent='خواندن نشست‌ها ناموفق بود. قواعد Firestore را منتشر کنید ('+(e.code||'خطا')+').' }
+ }
+ async function revoke(id){
+  if(!isOwner()||!id)return;
+  const x=sessionRows.find(a=>a.sessionId===id);if(!x)return;
+  if(!confirm('نشست '+(x.email||'مدیر')+' بسته شود؟'))return;
+  try{await coll().doc(id).set({revoked:true,revokedAt:now(),revokedBy:current().email||''},{merge:true});$('sessmsg').textContent='درخواست بستن نشست ثبت شد.';await load()}
+  catch(e){$('sessmsg').textContent='بستن نشست ناموفق بود ('+(e.code||'خطا')+').' }
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-revoke]');if(b)revoke(b.dataset.revoke)});
+ if($('sessrefresh'))$('sessrefresh').onclick=load;
+ if($('sesscsv'))$('sesscsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[['ایمیل','نقش','دستگاه','آخرین فعالیت','لغوشده'],...sessionRows.map(x=>[x.email,x.role,x.platform,x.lastSeen,x.revoked?'بله':'خیر'])].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='tarazino-admin-sessions.csv';a.click();URL.revokeObjectURL(u);
+ };
+ function activate(){
+  const u=current();if(!u||!document.body.dataset.role)return;
+  sid=getSid();if(!window.__tzSessionStarted)window.__tzSessionStarted=now();
+  beat();clearInterval(sessionTimer);sessionTimer=setInterval(beat,30000);
+  if(watchStop)watchStop();
+  try{watchStop=coll().doc(sid).onSnapshot(d=>{if(d.exists&&d.data().revoked&&current()){auth.signOut()}})}catch(_){}
+  if(isOwner()){
+   const nav=$('nv');
+   if(nav&&!nav.querySelector('[data-go="sessions"]')){const b=document.createElement('button');b.dataset.go='sessions';b.innerHTML='<span>◉</span><span>نشست‌ها</span>';nav.append(b)}
+   load();clearInterval(window.__tzSessListTimer);window.__tzSessListTimer=setInterval(()=>{if($('pg-sessions')?.classList.contains('on'))load()},45000);
+  }
+ }
+ auth.onAuthStateChanged(u=>{
+  clearInterval(sessionTimer);if(watchStop){watchStop();watchStop=null}
+  if(!u){sid=null;return}
+  // role resolution in the existing auth listener is asynchronous; wait briefly for it.
+  let tries=0;const wait=setInterval(()=>{tries++;if(document.body.dataset.role||tries>30){clearInterval(wait);if(document.body.dataset.role)activate()}},200);
+ });
+ addEventListener('online',()=>{if(current())beat()});
+})();
 
 /* ===== اشتراک‌ها ===== */
 let SUBS=[],sfilt='all',sq='';
