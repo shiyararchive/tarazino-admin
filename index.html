@@ -593,7 +593,7 @@ function draw(){
   <div dir="ltr" style="text-align:right;word-break:break-all">${esc(x.email||'—')}</div>
   <small style="color:var(--mut)">${x.on?'آنلاین':x.last?'آخرین بازدید: '+fmt(x.last):'هنوز وارد برنامه نشده'}${x.end?' · پایان: '+fmt(x.end):''}${x.plan?' · '+esc(x.plan):''}${x.v?' · نسخه '+esc(x.v):''}</small>
   <small style="display:block;color:var(--mut)">ثبت‌نام: ${x.made?fmt(x.made):'—'} · آخرین فعالیت: ${x.last?fmt(x.last):'—'}${x.phone?' · '+esc(x.phone):''}${x.note?' · '+esc(x.note):''}</small>
-  ${x.uid?`<div class="sa" data-u="${esc(x.uid)}">${x.blocked?'<span class="bd exp">مسدود</span>':''}<button type="button" data-a="view">مشاهده</button><button type="button" data-a="dossier">پرونده کامل</button>${x.deleted?'':'<button type="button" data-a="edit">ویرایش</button>'}<button type="button" data-a="block">${x.blocked?'آزادسازی':'مسدودسازی'}</button>${x.deleted?'':'<button type="button" class="dg" data-a="del">حذف حساب</button>'}</div>`:''}</div>`).join(''):'<div class="empty">کاربری پیدا نشد</div>';
+  ${x.uid?`<div class="sa" data-u="${esc(x.uid)}">${x.blocked?'<span class="bd exp">مسدود</span>':''}<button type="button" data-a="view">مشاهده</button>${x.deleted?'':'<button type="button" data-a="edit">ویرایش</button>'}<button type="button" data-a="block">${x.blocked?'آزادسازی':'مسدودسازی'}</button>${x.deleted?'':'<button type="button" class="dg" data-a="del">حذف حساب</button>'}</div>`:''}</div>`).join(''):'<div class="empty">کاربری پیدا نشد</div>';
 }
 const fail=e=>{$('unote').textContent=e.code==='permission-denied'?'دسترسی ندارید؛ قوانین Firestore را Publish کنید.':'خطا: '+e.message};
 auth.onAuthStateChanged(u=>{offs.forEach(f=>f());offs=[];REG=[];SB=[];UA={};at=0;from='';
@@ -616,7 +616,6 @@ function form(x){const b=$('md');b.innerHTML=`<div class="bx"><h3>ویرایش �
  b.classList.remove('hide');b.onclick=null;$('ec').onclick=()=>b.classList.add('hide');
  $('es').onclick=()=>{const d={name:$('en').value.trim(),phone:$('ep').value.trim(),note:$('eo').value.trim()};b.classList.add('hide');runOp({path:'user_admin',detail:x.email+' ویرایش',ok:'✓ ذخیره شد',exec:()=>put(x,d)})}}
 $('ulist').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-u]').dataset.u,x=rows().find(r=>r.uid===id);if(!x)return;const a=b.dataset.a;
- if(a==='dossier')return ufOpen(x);
  if(a==='view')return ask(x.name||'کاربر',[x.email,'ثبت‌نام: '+(x.made?fmt(x.made):'—'),'آخرین فعالیت: '+(x.last?fmt(x.last):'—'),'اشتراک: '+LB[x.st][1],x.phone,x.note].filter(Boolean).join(' · '),'بستن');
  if(!navigator.onLine)return toast('برای این کار اینترنت لازم است',1);
  if(a==='edit')return form(x);
@@ -627,91 +626,6 @@ $('uq').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
 $('ucsv').onclick=()=>{const l=shown();if(!l.length)return toast('کاربری برای خروجی نیست');const c=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
  _dl('tarazino-users.csv','\ufeff'+[['نام','ایمیل','وضعیت اشتراک','آنلاین','آخرین بازدید','پایان']].concat(l.map(x=>[x.name,x.email,LB[x.st][1],x.on?'بله':'خیر',x.last?new Date(x.last).toISOString():'',x.end?new Date(x.end).toISOString():''])).map(r=>r.map(c).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 $('out').addEventListener('click',()=>{const off=auth.onAuthStateChanged(u=>{if(!u){try{localStorage.removeItem(KEY)}catch(e){}off()}})});
-
-/* ===== پرونده کامل کاربر: گفتگو، اشتراک و تمدید از طریق گفتگو ===== */
-async function ufOpen(x){
- if(!navigator.onLine)return toast('برای مشاهده پرونده اینترنت لازم است',1);
- const md=$('md');
- md.innerHTML=`<div class="bx" style="width:min(900px,96vw);max-height:90vh;overflow:auto">
-  <div class="acts" style="justify-content:space-between"><h3 style="margin:0">پرونده کامل کاربر</h3><button class="btn ghost sm" id="ufClose">بستن</button></div>
-  <div class="dg" style="margin:10px 0"><b>${esc(x.name||'بدون نام')}</b><div dir="ltr">${esc(x.email||'—')}</div><small>شناسه: ${esc(x.uid||'—')}</small></div>
-  <div class="chips"><button class="chip on" data-uf-tab="summary">خلاصه</button><button class="chip" data-uf-tab="chat">گفتگوها و پیام‌ها</button><button class="chip" data-uf-tab="sub">اشتراک و تمدید</button><button class="chip" data-uf-tab="activity">فعالیت‌ها</button></div>
-  <div id="ufBody"><div class="empty">در حال دریافت اطلاعات…</div></div>
- </div>`;
- md.classList.remove('hide');
- $('ufClose').onclick=()=>md.classList.add('hide');
- let tab='summary',messages=[],sub=null,logs=[];
- const escv=v=>esc(v==null?'':String(v));
- const date=v=>v?fmt(v):'—';
- const render=()=>{
-  document.querySelectorAll('[data-uf-tab]').forEach(b=>b.classList.toggle('on',b.dataset.ufTab===tab));
-  const body=$('ufBody');
-  if(tab==='summary'){
-   body.innerHTML=`<div class="dg"><b>اطلاعات کاربر</b><p>نام: ${escv(x.name||'—')}</p><p>ایمیل: <span dir="ltr">${escv(x.email||'—')}</span></p><p>تلفن: ${escv(x.phone||'—')}</p><p>ثبت‌نام: ${date(x.made)}</p><p>آخرین فعالیت: ${date(x.last)}</p><p>وضعیت: ${escv(LB[x.st]?.[1]||x.st)}</p><p>یادداشت مدیر: ${escv(x.note||'—')}</p></div>
-   <div class="dg"><b>خلاصه گفتگو</b><p>تعداد پیام‌ها: ${fa(messages.length)} · درخواست‌های تمدید: ${fa(messages.filter(m=>/تمدید|اشتراک/.test(m.text||'')).length)}</p></div>`;
-  }else if(tab==='chat'){
-   body.innerHTML=messages.length?messages.map(m=>`<div class="it" style="margin:8px 0;opacity:${m.deleted?'.65':'1'}">
-    <b>${m.from==='admin'?'مدیریت':'کاربر'} ${m.deleted?'· حذف‌شده (نگهداری‌شده)':''}</b>
-    <p style="white-space:pre-wrap">${escv(m.text||m.message||'')}</p><small>${date(m.at||m.createdAt)} ${m.deletedAt?'· حذف در '+date(m.deletedAt):''}</small>
-    ${!m.deleted&&m.from!=='admin'&&/تمدید|اشتراک/.test(m.text||m.message||'')?`<div class="acts"><select data-uf-days="${escv(m.id)}"><option value="30">۳۰ روز</option><option value="90">۹۰ روز</option><option value="180">۱۸۰ روز</option><option value="365">۳۶۵ روز</option></select><button class="btn sm" data-uf-approve="${escv(m.id)}">تأیید و تمدید</button><button class="btn ghost sm" data-uf-reject="${escv(m.id)}">رد درخواست</button></div>`:''}
-    ${m.deleted?'':'<button class="btn ghost sm" data-uf-delete="'+escv(m.id)+'">حذف نرم پیام</button>'}
-   </div>`).join(''):'<div class="empty">پیامی ثبت نشده است.</div>';
-  }else if(tab==='sub'){
-   body.innerHTML=`<div class="dg"><b>اشتراک فعلی</b><p>پلن: ${escv(sub?.plan||'—')}</p><p>وضعیت: ${escv(sub?.status||'بدون اشتراک')}</p><p>شروع: ${date(sub?.startAt)}</p><p>پایان: ${date(sub?.endAt)}</p><p>آخرین ویرایش: ${date(sub?.updatedAt)} · ${escv(sub?.updatedBy||'—')}</p></div>
-   <p class="sub">تمدید فقط پس از درخواست کاربر در گفتگو و تأیید مدیر انجام می‌شود. درگاه پرداخت در این بخش وجود ندارد.</p>`;
-  }else{
-   body.innerHTML=logs.length?logs.map(a=>`<div class="it"><b>${escv(a.op||'عملیات')}</b><p>${escv(a.detail||a.path||'')}</p><small>${date(a.at)} · ${escv(a.admin||'')}</small></div>`).join(''):'<div class="empty">گزارش مدیریتی مرتبطی پیدا نشد.</div>';
-  }
- };
- $('ufBody').onclick=async e=>{
-  const del=e.target.closest('[data-uf-delete]');
-  const approve=e.target.closest('[data-uf-approve]');
-  const reject=e.target.closest('[data-uf-reject]');
-  try{
-   if(del){
-    const m=messages.find(z=>z.id===del.dataset.ufDelete);if(!m)return;
-    if(!await ask('حذف نرم پیام','پیام از نمایش عادی پنهان می‌شود اما در پایگاه داده برای بررسی مدیریتی باقی می‌ماند.','حذف نرم'))return;
-    const now=new Date().toISOString();
-    await db.collection('threads').doc(x.uid).collection('messages').doc(m.id).set({deleted:true,deletedAt:now,deletedBy:myMail()}, {merge:true});
-    m.deleted=true;m.deletedAt=now;m.deletedBy=myMail();render();toast('پیام به‌صورت نرم حذف شد');return;
-   }
-   if(reject){
-    const m=messages.find(z=>z.id===reject.dataset.ufReject);if(!m)return;
-    const now=new Date().toISOString();
-    await db.collection('threads').doc(x.uid).collection('messages').doc(m.id).set({renewalStatus:'rejected',renewalReviewedAt:now,renewalReviewedBy:myMail()}, {merge:true});
-    m.renewalStatus='rejected';toast('درخواست رد شد');render();return;
-   }
-   if(approve){
-    const m=messages.find(z=>z.id===approve.dataset.ufApprove);if(!m)return;
-    const days=Number(body.querySelector('[data-uf-days="'+CSS.escape(m.id)+'"]')?.value)||30;
-    if(!x.email)throw new Error('ایمیل کاربر مشخص نیست');
-    const ref=db.collection('subscriptions').doc(x.email.toLowerCase()),snap=await ref.get();
-    if(!snap.exists)throw new Error('برای این کاربر اشتراک ثبت نشده است؛ ابتدا اشتراک را از بخش اشتراک‌ها فعال کنید.');
-    const old=snap.data(),now=Date.now(),iso=new Date(now).toISOString();
-    const end=new Date(Math.max(now,Date.parse(old.endAt)||0)+days*DAY).toISOString();
-    const completed=await runOp({path:'subscriptions',detail:x.email+' تأیید درخواست تمدید از گفتگو · '+days+' روز',ok:'✓ درخواست تأیید و اشتراک تمدید شد',
-      exec:()=>ref.set({...old,email:x.email.toLowerCase(),endAt:end,status:'active',updatedAt:iso,updatedBy:myMail(),
-       history:(old.history||[]).concat([{at:iso,action:'تمدید '+days+' روز از طریق درخواست گفتگو',by:myMail(),endAt:end,requestMessageId:m.id}]).slice(-30)},{merge:true})});
-    if(!completed)return;
-    await db.collection('threads').doc(x.uid).collection('messages').doc(m.id).set({renewalStatus:'approved',renewalDays:days,renewalReviewedAt:iso,renewalReviewedBy:myMail(),renewalNewEndAt:end},{merge:true});
-    m.renewalStatus='approved';m.renewalDays=days;toast('تمدید ثبت شد');render();return;
-   }
-  }catch(err){fail(err)}
- };
- $('md').querySelectorAll('[data-uf-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.ufTab;render()});
- try{
-  const [ms,ss,as]=await Promise.all([
-   db.collection('threads').doc(x.uid).collection('messages').orderBy('at').limit(1000).get(),
-   x.email?db.collection('subscriptions').doc(x.email.toLowerCase()).get():Promise.resolve(null),
-   db.collection('adminLogs').orderBy('at','desc').limit(500).get()
-  ]);
-  messages=ms.docs.map(d=>({id:d.id,...d.data()}));
-  sub=ss&&ss.exists?ss.data():null;
-  logs=as.docs.map(d=>d.data()).filter(a=>(a.detail||'').toLowerCase().includes((x.email||'').toLowerCase())||(a.path||'').includes(x.uid));
-  render();
- }catch(err){$('ufBody').innerHTML='<div class="empty">خطا در دریافت پرونده: '+esc(err.message||err.code||'نامشخص')+'<br>قوانین دسترسی Firestore را بررسی کنید.</div>'}
-};
-
 addEventListener('online',draw);addEventListener('offline',draw);setInterval(draw,60000);
 }
 </script><script>
